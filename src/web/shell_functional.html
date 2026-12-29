@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>弹弓与弹夹 · 方案2C（弓头固定接球座 + Ø56mm复合大偏心轮）三维交互演示</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--paper:#e8edf0;--muted:#a0b0b7;--accent:#73e7bf;--orange:#f4743b;--line:#ffffff24;--mono:'SF Mono','Menlo',Consolas,monospace;--inset:clamp(22px,4.0vw,78px)}
+body{margin:0;background:#101619;color:var(--paper);font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+button,a{color:inherit;-webkit-tap-highlight-color:transparent;text-decoration:none}
+button{cursor:pointer;border:none;background:none;font:inherit;padding:0}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+button:hover,a:hover{color:#fff}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;flex:none}
+main{height:100dvh;min-height:640px;overflow:hidden;position:relative;display:grid;grid-template-columns:min(32vw,440px) 1fr;grid-template-rows:78px auto 96px;background:radial-gradient(ellipse 64% 76% at 64% 43%,#3a4a52 0%,#263138 38%,#182126 69%,#11171b 100%)}
+main:before{content:"";inset:0;position:absolute;pointer-events:none;background-image:radial-gradient(circle,#deeeff26 .7px,transparent .9px);background-position:50% 50%;background-size:23px 23px;mask-image:linear-gradient(90deg,transparent 24%,#0006 46%,#0004 80%,transparent 98%)}
+header,footer,.row,.tools,.control,.swatches,.modes,.status,.brand,a,.actions,.ammo-pill{display:flex;align-items:center}
+header,footer{grid-column:1/3;position:relative;z-index:3;margin:0 var(--inset);justify-content:space-between}
+header{border-bottom:1px solid var(--line);font-size:13px}
+.brand{font-weight:600;gap:12px;letter-spacing:1.8px}
+.brand svg{width:26px;height:26px;color:var(--accent);stroke-width:1.35}
+.brand b{height:13px;width:1px;background:var(--line);margin:0 3px}
+code,.mono{font:11px/1.5 var(--mono);letter-spacing:1.4px}
+.brand code{color:var(--muted);font-size:10px;letter-spacing:2.2px}
+header .row{gap:18px}
+.ammo-pill{gap:8px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:#0f171b88;font-size:12px;color:#c9d6dc}
+.ammo-pill b{color:var(--accent);font-family:var(--mono);font-size:12px}
+.ammo-pill .dot{width:7px;height:7px;border-radius:50%;background:var(--muted);transition:.2s}
+.ammo-pill.ready .dot{background:var(--accent);box-shadow:0 0 8px var(--accent)}
+.icon{display:grid;place-items:center;width:38px;height:38px;border-radius:9px;color:#cad5d9;transition:.16s}
+.icon:hover{background:#ffffff14}
+.icon[aria-pressed=true]{color:var(--accent);background:#72ffda18}
+aside{z-index:2;display:flex;flex-direction:column;justify-content:center;padding:18px 0 22px var(--inset);pointer-events:none}
+aside>*{pointer-events:auto}
+.kicker{display:flex;align-items:center;gap:10px;color:var(--accent);font-size:11px;letter-spacing:2px}
+.kicker:before{content:"";width:24px;height:1px;background:currentColor}
+h1{font-size:clamp(32px,3.1vw,52px);line-height:1.18;font-weight:620;letter-spacing:.015em;margin:10px 0 8px;white-space:nowrap}
+.intro{color:#afbdc4;margin:0;font-size:13px;letter-spacing:.25px}
+nav{width:min(100%,345px);margin:clamp(14px,2.4vh,28px) 0 0}
+nav button{display:block;text-align:left;width:100%;border-top:1px solid var(--line);position:relative;padding:clamp(7px,1.25vh,15px) 0;color:#b5c1c7;transition:color .2s}
+nav button:last-child{border-bottom:1px solid var(--line)}
+nav button[aria-pressed=true]{color:#fff}
+nav button[aria-pressed=true]:before{position:absolute;content:"";left:0;top:-1px;height:1px;width:34px;background:var(--accent)}
+nav .row{gap:16px;font-size:15px;letter-spacing:.6px;font-weight:500}
+nav button code{color:#819199;font-size:11px}
+nav button[aria-pressed=true] code{color:var(--accent)}
+nav svg{width:15px;margin-left:auto;color:#83949c;transition:transform .2s}
+nav button[aria-pressed=true] svg{color:var(--accent);transform:rotate(90deg)}
+nav small{display:none;letter-spacing:.2px;font-size:12.5px;color:#b1bfc5;line-height:1.7;padding:7px 8px 2px 32px}
+nav button[aria-pressed=true] small{display:block}
+nav .time{display:block;font:10px/1.4 var(--mono);letter-spacing:.7px;color:var(--accent);padding-top:5px}
+.opt-bar{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px;margin-top:clamp(14px,2.2vh,26px)}
+.swatches{gap:12px;font-size:12px;color:#adbcc3}
+.swatches button{width:18px;height:18px;outline:1px solid transparent;outline-offset:3px;border-radius:100%;background:var(--swatch)}
+.swatches button[aria-pressed=true]{outline-color:var(--swatch)}
+.modes{gap:6px;font-size:12px;color:#adbcc3}
+.mode-pill{padding:4px 10px;border-radius:999px;border:1px solid var(--line);font-size:11.5px;color:#b5c4cb;background:#0f171b66;transition:.16s}
+.mode-pill[aria-pressed=true]{color:var(--accent);border-color:#73e7bf88;background:#73e7bf1c;font-weight:600}
+#view{grid-column:2;grid-row:2;position:relative;min-height:0;min-width:0;isolation:isolate}
+canvas{display:block;touch-action:none;width:100%;height:100%;cursor:grab}
+canvas:active{cursor:grabbing}
+#stage{position:absolute;inset:0 8% 0 -6%}
+.tools{position:absolute;right:var(--inset);top:50%;transform:translateY(-50%);flex-direction:column;border:1px solid var(--line);padding:5px;border-radius:14px;background:#111a1e72;backdrop-filter:blur(8px);gap:3px;z-index:4}
+.tools i{height:1px;width:22px;background:var(--line);margin:3px 0}
+.tools .icon{width:36px;height:36px}
+.actions{position:absolute;left:50%;transform:translateX(-50%);bottom:16px;gap:10px;z-index:4;padding:6px 8px;border-radius:999px;background:#0f171bb8;border:1px solid var(--line);backdrop-filter:blur(10px)}
+.act-btn{display:flex;align-items:center;gap:7px;padding:7px 14px;border-radius:999px;font-size:12.5px;font-weight:600;color:#d6e2e7;background:#ffffff10;border:1px solid transparent;transition:.18s;white-space:nowrap}
+.act-btn:hover{background:#ffffff20;color:#fff}
+.act-btn.primary{background:#73e7bf22;border-color:#73e7bf70;color:var(--accent)}
+.act-btn.primary:hover{background:#73e7bf38;color:#fff}
+.act-btn.fire{background:#f4743b28;border-color:#f4743b80;color:#ffb491}
+.act-btn.fire:hover{background:#f4743b45;color:#fff}
+.act-btn:disabled{opacity:.42;cursor:not-allowed}
+.act-btn svg{width:15px;height:15px}
+.stage-badge{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:4;padding:6px 14px;border-radius:999px;background:#0f171b99;border:1px solid var(--line);font-size:12px;color:#d5e2e8;letter-spacing:.3px;pointer-events:none;white-space:nowrap}
+.stage-badge b{color:var(--accent);margin-right:6px;font-family:var(--mono)}
+.status{position:absolute;left:16px;bottom:14px;gap:7px;color:#8fa2ab;letter-spacing:.4px;font-size:11px;pointer-events:none}
+.status svg{height:15px}
+footer{border-top:1px solid var(--line);gap:20px}
+footer .note{font-size:12px;color:#94a6ae;letter-spacing:.15px;max-width:300px}
+.control{gap:12px;font-size:13px;flex:0 1 460px;justify-content:center}
+.control .icon{border:1px solid #ffffff3d;border-radius:50%;width:34px;height:34px;color:var(--accent);margin-right:4px;flex:none}
+.control .icon svg{width:15px}
+.control .label{white-space:nowrap;color:#a6b3b8;font-size:12.5px}
+.control .label.on{color:var(--accent);font-weight:600}
+input{appearance:none;-webkit-appearance:none;background:transparent;margin:0;min-width:0;flex:auto;height:32px;cursor:pointer;--val:0%;background-image:linear-gradient(to right,var(--accent) var(--val),#ffffff38 var(--val));background-size:100% 2px;background-repeat:no-repeat;background-position:center}
+input::-webkit-slider-thumb{appearance:none;width:13px;height:13px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 5px #7fffd41a}
+input::-moz-range-thumb{width:13px;height:13px;border:none;border-radius:50%;background:var(--accent)}
+#save{gap:8px;display:flex;align-items:center;color:#c6d0d5;font-size:13px;white-space:nowrap}
+#save svg{width:17px}
+#save:hover{color:var(--accent)}
+#backup{display:none}main.fallback #backup{display:flex;flex-direction:column;align-items:center;gap:12px;position:absolute;inset:0;justify-content:center}
+#backup img{max-width:95%;max-height:80%;object-fit:contain}
+.fallback .tools,.fallback .status,.fallback #stage,.fallback .control,.fallback .opt-bar,.fallback .actions{display:none}
+#spin[aria-pressed=false] .pause,#spin[aria-pressed=true] .spin,#play[aria-pressed=true] .run,#play[aria-pressed=false] .pause,#mute[aria-pressed=true] .vol-on,#mute[aria-pressed=false] .vol-off{display:none}
+#mobileText{display:none}
+@media(min-width:801px) and (max-height:760px){
+ main{grid-template-rows:62px auto 74px}
+ h1{font-size:min(3.1vw,40px);margin:6px 0 6px}
+ aside{padding-block:6px}nav{margin-top:12px}nav button{padding:7px 0}nav small{line-height:1.5}
+ .opt-bar{margin-top:12px}
+}
+@media(max-width:900px){
+ :root{--inset:18px}
+ main{height:100dvh;min-height:660px;grid-template-columns:100%;grid-template-rows:54px 54px minmax(240px,1fr) 114px 86px}
+ header,footer{grid-column:1}.brand code,.brand b,.intro,.kicker,.status,.stage-badge,.modes{display:none}
+ aside{display:contents}h1{grid-row:2;grid-column:1;font-size:22px;align-self:center;margin:0 auto 0 var(--inset)}
+ .opt-bar{margin:0 var(--inset) 0 auto;grid-row:2;grid-column:1;align-self:center;z-index:1}.swatches button{width:15px;height:15px}
+ #view{grid-row:3;grid-column:1}#stage{inset:0 34px 0 0}.tools{right:8px;padding:3px}.tools .icon{width:30px;height:30px}.tools svg{width:17px}
+ .actions{bottom:8px;gap:6px;padding:4px 6px}.act-btn{padding:6px 10px;font-size:11.5px}
+ nav{display:flex;grid-row:4;grid-column:1;width:auto;margin:0 var(--inset);align-items:start;justify-content:space-between;z-index:1}
+ nav button,nav button:last-child{border-bottom:none;text-align:center;padding:8px 0}
+ nav .row{justify-content:center;font-size:12.5px;letter-spacing:0}
+ nav button[aria-pressed=true]:before{width:100%}
+ nav code,nav svg,nav button[aria-pressed=true] small{display:none}nav button[aria-pressed=true]{color:var(--accent)}
+ #mobileText{pointer-events:none;grid-column:1;grid-row:4;display:block;margin:36px var(--inset) 0;color:#acbcc4;font-size:11.5px;line-height:1.5}
+ footer{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 12px;padding:4px 0 8px}
+ .control{grid-column:1/3;grid-row:1;width:100%;max-width:none;gap:8px;font-size:12px}.control .icon{height:28px;width:28px}
+ footer .note{grid-column:1;grid-row:2;max-width:none;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #save{grid-column:2;grid-row:2;font-size:11.5px}
+}
+[hidden],.mobile{display:none!important}
+@media(max-width:900px){nav .desktop{display:none}nav .mobile{display:inline!important}}
+</style>
+<main>
+<header>
+ <div class="brand"><svg viewBox="0 0 28 28"><path d="M14 1.8 26 8.5v11L14 26.2 2 19.5v-11Z M2 8.5 14 15l12-6.5M14 15v11M8 11.75l12-6.6M8 11.75v6.5l6 3.3"/></svg>方案 2C · Ø56mm 大凸轮固定接球版<b></b><code>SCHEME 2C · Ø56MM CAM + FIXED FORK CATCH · 14 PARTS</code></div>
+ <div class="row">
+  <div class="ammo-pill" id="ammoPill"><span class="dot"></span><span id="ammoText">弹仓 <b>7</b> 发 · 待勾扳机</span></div>
+  <button class="icon" id="full" title="全屏" aria-label="切换全屏"><svg viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5"/></svg></button>
+ </div>
+</header>
+<aside>
+ <div class="kicker mono">03 &nbsp; / &nbsp; COMPOUND CAM-ROLLER EDITION</div>
+ <h1>8mm 56大轮版</h1><p class="intro">方案 2C 实件：弓头固定敞顶接球座（发射 0g 塑料随飞）+ Ø56mm 单圈复合大偏心轮（省力 67.2% · 初速 +78.7%）</p>
+ <nav aria-label="查看结构与模式"></nav><div id="mobileText"></div>
+ <div class="opt-bar">
+  <div class="modes" role="group" aria-label="滚轮传动模式">
+   <span>传动</span>
+   <button class="mode-pill" data-cam="compound" aria-pressed="true" title="方案2C Ø56mm单圈复合大偏心轮模式（满拉 67.2% 省力谷，初速提升 +78.7%）">复合偏心省力</button>
+   <button class="mode-pill" data-cam="pulley" aria-pressed="false" title="原视频通穿滑轮延长行程模式（滚轮自由多圈顺滑滚动）">滑轮通穿蓄能</button>
+  </div>
+  <div class="swatches" role="group" aria-label="皮筋配色">
+   <span>皮筋</span>
+   <button style="--swatch:#32d89f" data-tone="mint" aria-label="薄荷绿" title="原视频薄荷绿双股皮筋" aria-pressed="true"></button>
+   <button style="--swatch:#f0c259" data-tone="amber" aria-label="琥珀黄" title="原视频浅琥珀黄皮筋" aria-pressed="false"></button>
+  </div>
+ </div>
+</aside>
+<div id="view">
+ <div id="stage"><canvas aria-label="8mm 复合偏心滚轮供弹版三维交互模型，可拖动旋转、滚轮缩放" tabindex="0"></canvas></div>
+ <div class="stage-badge" id="stageBadge"><b>STEP 01</b>拖动底部滑杆或点播放，演示总装 → 扳机上弹 → 复合滚轮拉弓射击</div>
+ <div class="tools" role="group" aria-label="视角与透视工具">
+  <button class="icon" id="plus" aria-label="放大" title="放大"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+  <button class="icon" id="minus" aria-label="缩小" title="缩小"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><i></i>
+  <button class="icon" id="xray" aria-label="透视前壳" aria-pressed="false" title="透视握把前壳（看内部扳机弓簧、弹夹顶唇与卡扣弹性变形）"><svg viewBox="0 0 24 24"><path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+  <button class="icon" id="spin" aria-label="自动旋转" aria-pressed="false" title="自动旋转"><svg viewBox="0 0 24 24"><g class="spin"><path d="M10 16c-4.7-.4-8-2-8-4s4.5-4 10-4 10 1.8 10 4c0 1.7-2.7 3.1-6.7 3.8M7.5 12.8l3 3-3 2.9M12 4v5"/></g><path class="pause" d="M9 5v14m6-14v14" stroke-width="3"/></svg></button>
+  <button class="icon" id="mute" aria-label="音效开关" aria-pressed="false" title="机械与射击音效开关"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path class="vol-on" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path class="vol-off" d="m16 9 6 6m0-6-6 6"/></svg></button>
+  <button class="icon" id="home" aria-label="复位视角" title="复位视角"><svg viewBox="0 0 24 24"><path d="M4.5 10a8 8 0 1 1 1.6 7M4 5v5h5"/></svg></button>
+ </div>
+ <div class="actions" role="group" aria-label="互动机构操作">
+  <button class="act-btn primary" id="btnTrigger" title="食指在方环内侧往内勾 5.4 mm，顶出 1 颗 8 mm 泥丸贴合顶部兜片">
+   <svg viewBox="0 0 24 24"><path d="M15 12H5m0 0 4-4m-4 4 4 4M19 6v12"/></svg>① 勾供弹扳机
+  </button>
+  <button class="act-btn fire" id="btnFire" title="拉满复合滚轮皮筋释放，发射已上膛的 8 mm 泥丸击中靶心">
+   <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>② 拉满发射
+  </button>
+  <button class="act-btn" id="btnReload" title="按侧面卡扣退出旧弹夹并换入 7 发满弹夹（保留兜下已上膛泥丸）">
+   <svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3L20 9m0-5v5h-5M20 12a8 8 0 0 1-14 5.3L4 15m0 5v-5h5"/></svg>换夹重装
+  </button>
+ </div>
+ <div class="status"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></svg>拖动旋转 · 滚轮缩放 · 空格播放</div>
+ <div id="backup"><img alt="8mm 复合偏心滚轮供弹版剖切图"><span>当前环境未能启动 WebGL 3D 预览，请直接下载 GLB 模型查看。</span></div>
+</div>
+<footer>
+ <div class="note">方案 2C 导出 STL 多体实测：10 号弓头固定敞顶接球座（仅 0.45g 皮兜随球飞）+ Ø56mm 八窗大偏心轮（12N 拉力满弓仅 3.94N 省力 67.2%，打印丸初速 30.27 m/s 提速 +78.7%）。</div>
+ <div class="control">
+  <button class="icon" id="play" aria-pressed="false" aria-label="播放或暂停全流程动画" title="播放全流程组装与复合滚轮射击演示"><svg viewBox="0 0 24 24"><path class="run" d="M7 4 20 12 7 20Z" fill="currentColor"/><path class="pause" d="M8 5v14M16 5v14" stroke-width="3.5"/></svg></button>
+  <button id="lblExplode" class="label on">分解</button>
+  <input id="timeline" aria-label="全流程组装与射击进度" type="range" min="0" max="1000" step="1" value="560">
+  <button id="lblShoot" class="label">射击</button>
+ </div>
+ <a id="save" download="弹弓与弹夹-8mm供弹改装版.glb"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>下载 GLB</a>
+</footer>
+</main>
+<script id="model" type="application/octet-stream">__MODEL__</script>
+<script id="fallback" type="application/octet-stream">__POSTER__</script>
+<script>__APP__</script>
+</html>
