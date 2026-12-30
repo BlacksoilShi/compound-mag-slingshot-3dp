@@ -2,7 +2,7 @@
 <html lang="zh-Hans">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>弹弓与弹夹 · 方案2C（弓头固定接球座 + Ø56mm复合大偏心轮）三维交互演示</title>
+<title>Vibe Making 3DP · 1:1 Flush Ø17.6mm Roller & 8mm Magazine Slingshot / 齐平小轮弹夹弹弓交互演示</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--paper:#e8edf0;--muted:#a0b0b7;--accent:#73e7bf;--orange:#f4743b;--line:#ffffff24;--mono:'SF Mono','Menlo',Consolas,monospace;--inset:clamp(22px,4.0vw,78px)}
@@ -30,6 +30,8 @@ header .row{gap:18px}
 .icon{display:grid;place-items:center;width:38px;height:38px;border-radius:9px;color:#cad5d9;transition:.16s}
 .icon:hover{background:#ffffff14}
 .icon[aria-pressed=true]{color:var(--accent);background:#72ffda18}
+.lang-btn{padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:#0f171b88;font-size:11.5px;font-weight:700;color:var(--accent);letter-spacing:.6px;transition:.16s}
+.lang-btn:hover{background:#73e7bf24;border-color:#73e7bf88;color:#fff}
 aside{z-index:2;display:flex;flex-direction:column;justify-content:center;padding:18px 0 22px var(--inset);pointer-events:none}
 aside>*{pointer-events:auto}
 .kicker{display:flex;align-items:center;gap:10px;color:var(--accent);font-size:11px;letter-spacing:2px}
@@ -124,26 +126,27 @@ input::-moz-range-thumb{width:13px;height:13px;border:none;border-radius:50%;bac
 </style>
 <main>
 <header>
- <div class="brand"><svg viewBox="0 0 28 28"><path d="M14 1.8 26 8.5v11L14 26.2 2 19.5v-11Z M2 8.5 14 15l12-6.5M14 15v11M8 11.75l12-6.6M8 11.75v6.5l6 3.3"/></svg>方案 2C · Ø56mm 大凸轮固定接球版<b></b><code>SCHEME 2C · Ø56MM CAM + FIXED FORK CATCH · 14 PARTS</code></div>
+ <div class="brand"><svg viewBox="0 0 28 28"><path d="M14 1.8 26 8.5v11L14 26.2 2 19.5v-11Z M2 8.5 14 15l12-6.5M14 15v11M8 11.75l12-6.6M8 11.75v6.5l6 3.3"/></svg><span id="brandTitle">8mm 齐平小轮 · 弹夹供弹版</span><b></b><code id="brandCode">VIBE MAKING · Ø17.6MM FLUSH ROLLER (18%) · 14 ZERO-SUPPORT PARTS</code></div>
  <div class="row">
+  <button class="lang-btn" id="langToggle" title="Switch Chinese / English">EN / 中文</button>
   <div class="ammo-pill" id="ammoPill"><span class="dot"></span><span id="ammoText">弹仓 <b>7</b> 发 · 待勾扳机</span></div>
   <button class="icon" id="full" title="全屏" aria-label="切换全屏"><svg viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5"/></svg></button>
  </div>
 </header>
 <aside>
- <div class="kicker mono">03 &nbsp; / &nbsp; COMPOUND CAM-ROLLER EDITION</div>
- <h1>8mm 56大轮版</h1><p class="intro">方案 2C 实件：弓头固定敞顶接球座（发射 0g 塑料随飞）+ Ø56mm 单圈复合大偏心轮（省力 67.2% · 初速 +78.7%）</p>
+ <div class="kicker mono" id="kickerText">VIBE MAKING &nbsp; / &nbsp; OPEN-SOURCE 3D-PRINTABLE CAD</div>
+ <h1 id="heroTitle">8mm 齐平小轮版</h1><p class="intro" id="heroIntro">1:1 紧凑弓头内嵌 Ø17.6mm 齐平双槽小轮（18% 原版比例）+ 7 发握把弹夹 + 织物软兜 / 0.55g 机械 C 爪双模顶部接球</p>
  <nav aria-label="查看结构与模式"></nav><div id="mobileText"></div>
  <div class="opt-bar">
   <div class="modes" role="group" aria-label="滚轮传动模式">
-   <span>传动</span>
-   <button class="mode-pill" data-cam="compound" aria-pressed="true" title="方案2C Ø56mm单圈复合大偏心轮模式（满拉 67.2% 省力谷，初速提升 +78.7%）">复合偏心省力</button>
-   <button class="mode-pill" data-cam="pulley" aria-pressed="false" title="原视频通穿滑轮延长行程模式（滚轮自由多圈顺滑滚动）">滑轮通穿蓄能</button>
+   <span id="lblMode">传动</span>
+   <button class="mode-pill" data-cam="compound" aria-pressed="true" id="btnCamCompound" title="内嵌 Ø17.6mm 偏心双槽小轮模式（含 MR84ZZ 轴承座）">偏心双槽模式</button>
+   <button class="mode-pill" data-cam="pulley" aria-pressed="false" id="btnCamPulley" title="顺滑通穿滑轮滚动模式">通穿滑轮模式</button>
   </div>
   <div class="swatches" role="group" aria-label="皮筋配色">
-   <span>皮筋</span>
-   <button style="--swatch:#32d89f" data-tone="mint" aria-label="薄荷绿" title="原视频薄荷绿双股皮筋" aria-pressed="true"></button>
-   <button style="--swatch:#f0c259" data-tone="amber" aria-label="琥珀黄" title="原视频浅琥珀黄皮筋" aria-pressed="false"></button>
+   <span id="lblBand">皮筋</span>
+   <button style="--swatch:#32d89f" data-tone="mint" aria-label="薄荷绿" title="薄荷绿皮筋" aria-pressed="true"></button>
+   <button style="--swatch:#f0c259" data-tone="amber" aria-label="琥珀黄" title="琥珀黄皮筋" aria-pressed="false"></button>
   </div>
  </div>
 </aside>
@@ -159,28 +162,28 @@ input::-moz-range-thumb{width:13px;height:13px;border:none;border-radius:50%;bac
   <button class="icon" id="home" aria-label="复位视角" title="复位视角"><svg viewBox="0 0 24 24"><path d="M4.5 10a8 8 0 1 1 1.6 7M4 5v5h5"/></svg></button>
  </div>
  <div class="actions" role="group" aria-label="互动机构操作">
-  <button class="act-btn primary" id="btnTrigger" title="食指在方环内侧往内勾 5.4 mm，顶出 1 颗 8 mm 泥丸贴合顶部兜片">
-   <svg viewBox="0 0 24 24"><path d="M15 12H5m0 0 4-4m-4 4 4 4M19 6v12"/></svg>① 勾供弹扳机
+  <button class="act-btn primary" id="btnTrigger" title="食指在方环内侧往内勾 5.4 mm，顶出 1 颗 8 mm 弹丸贴合顶部兜片">
+   <svg viewBox="0 0 24 24"><path d="M15 12H5m0 0 4-4m-4 4 4 4M19 6v12"/></svg><span id="lblTrigBtn">① 勾供弹扳机</span>
   </button>
-  <button class="act-btn fire" id="btnFire" title="拉满复合滚轮皮筋释放，发射已上膛的 8 mm 泥丸击中靶心">
-   <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>② 拉满发射
+  <button class="act-btn fire" id="btnFire" title="直接捏住顶部捏环后拉释放，演示发射动作">
+   <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg><span id="lblFireBtn">② 拉满发射</span>
   </button>
-  <button class="act-btn" id="btnReload" title="按侧面卡扣退出旧弹夹并换入 7 发满弹夹（保留兜下已上膛泥丸）">
-   <svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3L20 9m0-5v5h-5M20 12a8 8 0 0 1-14 5.3L4 15m0 5v-5h5"/></svg>换夹重装
+  <button class="act-btn" id="btnReload" title="按侧面卡扣退出旧弹夹并换入 7 发满弹夹">
+   <svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3L20 9m0-5v5h-5M20 12a8 8 0 0 1-14 5.3L4 15m0 5v-5h5"/></svg><span id="lblReloadBtn">换夹重装</span>
   </button>
  </div>
- <div class="status"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></svg>拖动旋转 · 滚轮缩放 · 空格播放</div>
- <div id="backup"><img alt="8mm 复合偏心滚轮供弹版剖切图"><span>当前环境未能启动 WebGL 3D 预览，请直接下载 GLB 模型查看。</span></div>
+ <div class="status"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></svg><span id="lblHint">拖动旋转 · 滚轮缩放 · 空格播放</span></div>
+ <div id="backup"><img alt="8mm 齐平小轮供弹版剖切图"><span>当前环境未能启动 WebGL 3D 预览，请直接下载 GLB 模型查看。</span></div>
 </div>
 <footer>
- <div class="note">方案 2C 导出 STL 多体实测：10 号弓头固定敞顶接球座（仅 0.45g 皮兜随球飞）+ Ø56mm 八窗大偏心轮（12N 拉力满弓仅 3.94N 省力 67.2%，打印丸初速 30.27 m/s 提速 +78.7%）。</div>
+ <div class="note" id="footerNote">14 件全零支撑 CAD 实测 0 穿模（145 组净距 ≥0.08mm）· 交互动画为概念动作演示；无磁塑料丸需靠 0.55g C 爪垫片机械接球，含铁泥丸可选装微磁。</div>
  <div class="control">
-  <button class="icon" id="play" aria-pressed="false" aria-label="播放或暂停全流程动画" title="播放全流程组装与复合滚轮射击演示"><svg viewBox="0 0 24 24"><path class="run" d="M7 4 20 12 7 20Z" fill="currentColor"/><path class="pause" d="M8 5v14M16 5v14" stroke-width="3.5"/></svg></button>
+  <button class="icon" id="play" aria-pressed="false" aria-label="播放或暂停全流程动画" title="播放全流程组装与射击演示"><svg viewBox="0 0 24 24"><path class="run" d="M7 4 20 12 7 20Z" fill="currentColor"/><path class="pause" d="M8 5v14M16 5v14" stroke-width="3.5"/></svg></button>
   <button id="lblExplode" class="label on">分解</button>
   <input id="timeline" aria-label="全流程组装与射击进度" type="range" min="0" max="1000" step="1" value="560">
   <button id="lblShoot" class="label">射击</button>
  </div>
- <a id="save" download="弹弓与弹夹-8mm供弹改装版.glb"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>下载 GLB</a>
+ <a id="save" download="弹弓与弹夹-8mm供弹改装版.glb"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span id="lblSave">下载 GLB</span></a>
 </footer>
 </main>
 <script id="model" type="application/octet-stream">__MODEL__</script>

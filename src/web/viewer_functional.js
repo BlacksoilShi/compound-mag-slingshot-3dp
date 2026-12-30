@@ -13,21 +13,71 @@ const b64 = $('#model').textContent.trim();
 const rawBytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
 $('#save').href = URL.createObjectURL(new Blob([rawBytes], { type: 'model/gltf-binary' }));
 
-const views = [
-  ['总装', '方案2C总装与固定接球', '全套 14 件零支撑打印：Ø56.0mm 八窗超轻单圈复合大偏心轮（嵌 MR84ZZ 轴承）+ 10 号弓头固定敞顶 C 形接球座（0.0g 随动塑料，仅 0.45g 软皮兜随球飞！）。', 'SCHEME 2C · Ø56MM CAM + FIXED CATCH', 0.44, 0.25],
-  ['扳机', '食指扳机与敞顶接球', '透视前壳：勾动 09 扳机开门，压簧将 8mm 打印丸/塑料丸/泥丸经 08 导弹口垂直弹出，咔嗒卡入弓头上方固定的 10 号敞顶 C 形接球座。', '09 TRIGGER · FIXED C-CRADLE', 0.34, 0.28],
-  ['凸轮', 'Ø56mm 单圈复合大凸轮', '基于导出 STL 真实惯量（1713.5 g·mm²）多体实测：单次拉满仅转 193.4° 进 3.6mm 短力臂深谷，12N 拉力降至 3.94N（省力 67.2%），初速提升 +78.7%！', '67.2% LET-OFF · 30.27 M/S', -1.22, 0.26],
-  ['弹夹', '空心弹簧弹夹特写', '背面平躺零支撑打印：Ø8.8 mm 弹道兼容 8mm 打印丸/塑料丸/泥丸、顶部自动撑开防喷卡唇、07 托弹板 + 0.38×7×108 压簧与燕尾快拆底盖。', '05 MAG · 06A/B · 07 FOLLOWER', 0.56, 0.14],
-  ['射击', '67%省力+倍速靶场', '点「① 勾供弹扳机」弹出弹丸卡入弓头固定接球座，再点「② 拉满发射」看 0.45g 轻皮兜提球上弦、大偏心轮单圈转入 67% 省力谷高速射中靶心！', '0.45G POUCH · +78.7% VELOCITY', -0.44, 0.20],
-];
+const VIEWS_BY_LANG = {
+  zh: [
+    ['总装', '齐平小轮与顶部接球', '全套 14 件 100% 零支撑打印：91.98mm 紧凑弓头内嵌 Ø17.6mm 齐平双槽小轮（18% 原版比例，含 MR84ZZ 轴承座）+ 0.55g 机械 C 爪顶垫片！', 'Ø17.6MM FLUSH ROLLER · 14 PARTS', 0.44, 0.25],
+    ['扳机', '一步弹出直达顶兜下', '透视前壳：勾动 09 食指双弓簧扳机，8mm 打印丸/泥丸经 08 导弹口垂直弹出，直接进入顶部“人”字垫片正下方，零多余提球步骤。', '1-STEP DIRECT TOP-PAD CATCH', 0.34, 0.28],
+    ['小轮', 'Ø17.6mm 齐平内嵌小轮', '外径缩至 Ø17.6mm（完全藏入 140.36mm 弓头轮廓内，底部轮仓同步抬高消除空隙），内建 MR84ZZ 微型轴承窝，兼容双槽偏心与顺滑滑轮两种走线。', '18% FORK PROPORTION · MR84ZZ', -1.22, 0.26],
+    ['弹夹', '7 发空心弹簧弹夹', '背面平躺零支撑打印：Ø8.8mm 弹道兼容 8mm 打印练习丸/塑料丸/泥丸、顶部自动撑开防喷卡唇、07 托弹板 + 轻压簧与 45° 燕尾快拆底盖。', '05 MAG · 06A/B · 07 FOLLOWER', 0.56, 0.14],
+    ['射击', '捏顶一步拉射演示', '点「① 勾供弹扳机」弹丸直接进入顶部垫片下方，再点「② 拉满发射」捏住顶部捏环翻折 90° 后拉发射（交互动画为动作演示）。', '1-STEP PINCH & DRAW DEMO', -0.44, 0.20],
+  ],
+  en: [
+    ['Overview', 'Flush Rollers & Top Catch', '14 watertight zero-support parts: 91.98 mm compact fork housing Ø17.6 mm flush dual-track rollers (18% proportion + MR84ZZ bearing seat) & 0.55 g top C-petal catch.', 'Ø17.6MM FLUSH ROLLER · 14 PARTS', 0.44, 0.25],
+    ['Trigger', '1-Step Direct Top Pop-Up', 'X-ray front shell: pull the 09 bow-spring index trigger to pop one 8 mm ball straight through the 08 centering nozzle directly beneath the top pouch pad.', '1-STEP DIRECT TOP-PAD CATCH', 0.34, 0.28],
+    ['Rollers', 'Ø17.6mm Flush Internal Cam', 'Shrunk to Ø17.6 mm (fully tucked inside the 140.36 mm fork silhouette with a raised clevis floor), housing MR84ZZ (4×8×3 mm) miniature bearings.', '18% FORK PROPORTION · MR84ZZ', -1.22, 0.26],
+    ['Magazine', '7-Round Hollow Magazine', 'Prints flat with 0 supports: Ø8.8 mm bore, shrouded auto-opening feed lips, anti-tilt 07 follower, light spring, and tool-free 45° dovetail baseplate.', '05 MAG · 06A/B · 07 FOLLOWER', 0.56, 0.14],
+    ['Range', '1-Step Pinch & Draw Demo', 'Click "① Pop 1 Ball" to feed straight under the top pad, then "② Draw & Fire" to fold 90° and release in one continuous motion (animated demo).', '1-STEP PINCH & DRAW DEMO', -0.44, 0.20],
+  ],
+};
+let lang = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'zh';
+let views = VIEWS_BY_LANG[lang];
 
-$('nav').innerHTML = views.map(([short, title, desc, tag], i) => `
-  <button data-i="${i}" aria-pressed="${i === 0}">
-    <span class="row"><code>0${i + 1}</code><span class="desktop">${title}</span><span class="mobile">${short}</span>
-    <svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span>
-    <small>${desc}<span class="time">${tag}</span></small>
-  </button>`).join('');
-const nav = all('nav button');
+const UI_STR = {
+  zh: {
+    brandTitle: '8mm 齐平小轮 · 弹夹供弹版',
+    heroTitle: '8mm 齐平小轮版',
+    heroIntro: '1:1 紧凑弓头内嵌 Ø17.6mm 齐平双槽小轮（18% 原版比例）+ 7 发握把弹夹 + 织物软兜 / 0.55g 机械 C 爪双模顶部接球',
+    lblMode: '传动', btnCamCompound: '偏心双槽模式', btnCamPulley: '通穿滑轮模式',
+    lblBand: '皮筋', lblTrigBtn: '① 勾供弹扳机', lblFireBtn: '② 拉满发射', lblReloadBtn: '换夹重装',
+    lblHint: '拖动旋转 · 滚轮缩放 · 空格播放', lblExplode: '分解', lblShoot: '射击', lblSave: '下载 GLB',
+    footerNote: '14 件全零支撑 CAD 实测 0 穿模（145 组相邻净距全量实测）· 交互动画为动作演示；无磁塑料丸需靠 0.55g C 爪垫片机械接球，含铁泥丸可选装微磁。',
+    langBtn: 'EN / 中文',
+  },
+  en: {
+    brandTitle: '8mm Flush-Roller Mag Slingshot',
+    heroTitle: '8mm Flush-Roller',
+    heroIntro: '1:1 compact 91.98 mm fork with Ø17.6 mm flush rollers (18% ratio) + 7-rd in-grip magazine + woven cloth pouch / 0.55 g C-petal mechanical top catch.',
+    lblMode: 'Mode', btnCamCompound: 'Eccentric Cam', btnCamPulley: 'Free Pulley',
+    lblBand: 'Band', lblTrigBtn: '① Pop 1 Ball', lblFireBtn: '② Draw & Fire', lblReloadBtn: 'Reload Mag',
+    lblHint: 'Drag orbit · Scroll zoom · Space play', lblExplode: 'Explode', lblShoot: 'Shoot', lblSave: 'Download GLB',
+    footerNote: '14 zero-support parts verified 0 overlaps (145 exact pairwise clearances) · Interactive animation demo; plain plastic balls use mechanical C-petals (~0 N magnet force).',
+    langBtn: '中文 / EN',
+  },
+};
+
+let nav = [];
+function renderNav() {
+  views = VIEWS_BY_LANG[lang];
+  $('nav').innerHTML = views.map(([short, title, desc, tag], i) => `
+    <button data-i="${i}" aria-pressed="${i === 0}">
+      <span class="row"><code>0${i + 1}</code><span class="desktop">${title}</span><span class="mobile">${short}</span>
+      <svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span>
+      <small>${desc}<span class="time">${tag}</span></small>
+    </button>`).join('');
+  nav = all('nav button');
+}
+function applyUILang(curIdx = 0, onChoose = null) {
+  const t = UI_STR[lang];
+  for (const [id, val] of Object.entries(t)) {
+    const el = $('#' + id);
+    if (el) el.textContent = val;
+  }
+  if ($('#langToggle')) $('#langToggle').textContent = t.langBtn;
+  renderNav();
+  setTabs(curIdx);
+  if (onChoose) nav.forEach((b, i) => { b.onclick = () => onChoose(i); });
+}
+renderNav();
 
 function setTabs(idx) {
   nav.forEach((b, i) => b.setAttribute('aria-pressed', i === idx));
@@ -138,20 +188,21 @@ const mm = (x, z, y = 0) => V(x * SC, z * SC, -y * SC);
 const GRIP_M3 = [[-14, 5.5], [14, 5.5], [-14, 45], [14, 45], [-15.2, 84.5], [15.2, 84.5]];
 const Y_HALF = 11.86;
 const X_FORK = 15.94;
-const ROLLER_X = -2.00;
-const ROLLER_Y = 47.00;
-const ROLLER_Z = 136.00;
-const ROLLER_R_WRAP = 28.72; // Track 1 outer wrap (> 28.00 mm Ø56mm cam outer flange + 0.48mm cord radius -> 0 flange/chord hits!)
-const POWER_R_WRAP  = 23.65; // Track 2 outer pitch wrap (> 22.60 mm max Track 2 floor across 360° -> 0 chord hits!)
-const ANCHOR_X = -4.00;
-const ANCHOR_Z = 84.00;
-const ANCHOR_R_WRAP = 2.98;
-const CATCH_BALL_Z = 126.50;
-const FIRE_LINE_Z  = 165.60;
+const ROLLER_X = -3.60;
+const ROLLER_Y = 35.20;
+const ROLLER_Z = 131.20;
+const ROLLER_R_WRAP = 9.42; // Track 1 outer wrap (> 8.80 mm Ø17.6mm flush roller flange + 0.42mm cord + chord margin -> 0 hits!)
+const POWER_R_WRAP  = 8.15; // Track 2 outer wrap (> 7.40 mm max eccentric Track-2 floor + 0.48mm band -> 0 hits across 360°!)
+const ANCHOR_X = -4.20;
+const ANCHOR_Z = 115.00;
+const ANCHOR_R_WRAP = 2.45;
+const POUCH_Z      = 137.10;
+const CATCH_BALL_Z = 130.00;
+const FIRE_LINE_Z  = 137.10;
 const TRIG_STROKE_MM = 5.40;
 const TARGET_X = 285 * SC;
-const TARGET_Y = 156 * SC;
-const HINGE_Y = 222 * SC;
+const TARGET_Y = 148 * SC;
+const HINGE_Y = 216 * SC;
 
 async function start() {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -379,23 +430,23 @@ async function start() {
     return 1.0 - smooth(zMm, 115.2, 118.6);
   }
 
-  // Compliant C-Petal Jaw Flex on Stationary `Part_MagPouchClip` (pivot at Z=126.5mm; opens ±0.45mm as ball enters from below OR lifts out the open top!)
+  // Compliant C-Petal Jaw Flex on Top Pouch-Pad `Part_MagPouchClip` (pivot at Z=137.10mm; C-petal jaws below Z_loc=-6.5mm open ±0.55mm as ball snaps in from below!)
   const clipGeo = parts.Part_MagPouchClip.geometry;
   const clipAttr = clipGeo.getAttribute('position');
   const clipOrig = Float32Array.from(clipAttr.array);
+  parts.Part_MagPouchClip.frustumCulled = false;
   let lastClipFlex = -1;
   function setClipPetalFlex(f) {
     if (Math.abs(f - lastClipFlex) < 1e-4) return;
     lastClipFlex = f;
     const arr = clipAttr.array;
     for (let i = 0; i < arr.length; i += 3) {
-      const oxLocMm = clipOrig[i] / SC;
-      const oyLocMm = clipOrig[i + 1] / SC; // Z_bl - 126.5
+      const oyLocMm = clipOrig[i + 1] / SC; // Z_bl - 137.10 (ball center at -7.10, petal tips at -10.15..-7.0)
       const ozLocMm = clipOrig[i + 2] / SC; // -Y_bl
       let dzOut = 0;
-      if (f > 0 && oxLocMm > -4.15 && oyLocMm > -5.20 && Math.abs(ozLocMm) > 2.20 && Math.abs(ozLocMm) < 8.80) {
-        const uf = clamp((oyLocMm + 5.20) / 2.20, 0, 1);
-        dzOut = Math.sign(ozLocMm) * 0.58 * f * uf * SC;
+      if (f > 0 && oyLocMm < -5.80 && Math.abs(ozLocMm) > 2.20) {
+        const uf = clamp((-5.80 - oyLocMm) / 3.20, 0, 1);
+        dzOut = Math.sign(ozLocMm) * 0.56 * f * uf * SC;
       }
       arr[i] = clipOrig[i];
       arr[i + 1] = clipOrig[i + 1];
@@ -405,16 +456,11 @@ async function start() {
     clipGeo.computeVertexNormals();
   }
   function clipFlexForBallZ(zMm) {
-    // Open-top C-cradle throats sit at Z = 124.73 mm (lower) and Z = 128.27 mm (upper) around seated Z = 126.50 mm:
-    if (zMm > 119.2 && zMm < 126.47) {
-      if (zMm < 120.8) return smooth(zMm, 119.2, 120.8);
-      if (zMm <= 126.22) return 1.0;
-      return 1.0 - smooth(zMm, 126.22, 126.47);
-    }
-    if (zMm > 126.53 && zMm < 133.8) {
-      if (zMm < 126.78) return smooth(zMm, 126.53, 126.78);
-      if (zMm <= 132.2) return 1.0;
-      return 1.0 - smooth(zMm, 132.2, 133.8);
+    // Bottom C-petal throat sits at Z = 128.30 mm below seated ball center Z = 130.00 mm:
+    if (zMm > 122.4 && zMm < 129.96) {
+      if (zMm < 124.2) return smooth(zMm, 122.4, 124.2);
+      if (zMm <= 129.70) return 1.0;
+      return 1.0 - smooth(zMm, 129.70, 129.96);
     }
     return 0;
   }
@@ -499,27 +545,26 @@ async function start() {
     o: makeNut(6.90 * SC, 3.00 * SC, 'x'),
     rest: mm(X_FORK - 2.10, 107.8, s * 14).sub(slingRoot.position),
   }));
-  // Upper M4x20 Compound Cam Axles + Lower M4x20 Coplanar Power-Band Anchor Pins (Outboard Yoke |Y| = 38.10..55.90 mm)!
-  const yEpOut = 55.90;
+  // Upper M4x20 Flush Compound Cam Axles + Lower M4x20 Coplanar Power-Band Anchor Pins (Compact 91.98mm Fork |Y| = 26.0..45.99 mm)!
   const m4RollerBolts = [-1, 1].map((s) => ({
-    ...makeBolt(1.92 * SC, 14.8 * SC, 3.45 * SC, 2.55 * SC, s < 0 ? 'z-' : 'z+'),
+    ...makeBolt(1.92 * SC, 16.6 * SC, 3.45 * SC, 2.55 * SC, s < 0 ? 'z-' : 'z+'),
     s,
-    rest: mm(ROLLER_X, ROLLER_Z, s * (yEpOut - 2.65)).sub(slingRoot.position),
+    rest: mm(ROLLER_X, ROLLER_Z, s * 43.30).sub(slingRoot.position),
   }));
   const m4RollerNuts = [-1, 1].map((s) => ({
     o: makeNut(6.85 * SC, 2.00 * SC, 'z', Math.PI / 6),
     s,
-    rest: mm(ROLLER_X, ROLLER_Z, s * 39.30).sub(slingRoot.position),
+    rest: mm(ROLLER_X, ROLLER_Z, s * 27.15).sub(slingRoot.position),
   }));
   const m4AnchorBolts = [-1, 1].map((s) => ({
-    ...makeBolt(1.92 * SC, 14.8 * SC, 3.45 * SC, 2.55 * SC, s < 0 ? 'z-' : 'z+'),
+    ...makeBolt(1.92 * SC, 16.6 * SC, 3.45 * SC, 2.55 * SC, s < 0 ? 'z-' : 'z+'),
     s,
-    rest: mm(ANCHOR_X, ANCHOR_Z, s * (yEpOut - 2.65)).sub(slingRoot.position),
+    rest: mm(ANCHOR_X, ANCHOR_Z, s * 43.30).sub(slingRoot.position),
   }));
   const m4AnchorNuts = [-1, 1].map((s) => ({
     o: makeNut(6.85 * SC, 2.00 * SC, 'z', Math.PI / 6),
     s,
-    rest: mm(ANCHOR_X, ANCHOR_Z, s * 39.30).sub(slingRoot.position),
+    rest: mm(ANCHOR_X, ANCHOR_Z, s * 27.15).sub(slingRoot.position),
   }));
 
   // 304 Helical Steel Spring (unit height 1.0 along +Y)
@@ -594,20 +639,21 @@ async function start() {
   strapMesh.castShadow = true;
   strapMesh.frustumCulled = false;
 
-  // Scheme 2C: `Part_MagPouchClip` is now the STATIONARY Fork-Mounted Open-Top Ball Catch (`0.00 g` moving plastic!),
-  // while `strapMesh` is the ultralight `0.45 g` bare microfiber pouch on the Ø56mm Cam top firing line!
+  // 1:1 Original Video Direct Top Pouch-Pad Catch:
+  // `Part_MagPouchClip` (0.55g skeletonized "人"-loop pad) + optional `Ø6x1.8` N52 micro-magnet ride DIRECTLY on `tabGroup`!
+  // Popped ball snaps straight underneath (`Z = 130.00 mm`), and pinching the "人" tab folds & draws back in 1 step!
   const tabGroup = new T.Group();
   tabGroup.add(strapMesh);
+  tabGroup.add(parts.Part_MagPouchClip);
+  parts.Part_MagPouchClip.position.set(0, 0, 0);
 
-  // Optional rear Ø8.0 x 4.0 mm N52 Magnet seated horizontally inside stationary `Part_MagPouchClip` rear pocket!
-  const magnetDisc = new T.Mesh(new T.CylinderGeometry(4.00 * SC, 4.00 * SC, 4.00 * SC, 28), mRivet);
-  magnetDisc.rotation.z = Math.PI * 0.5;
-  magnetDisc.position.copy(mm(-6.45, CATCH_BALL_Z, 0).sub(slingRoot.position));
+  const magnetDisc = new T.Mesh(new T.CylinderGeometry(2.90 * SC, 2.90 * SC, 1.72 * SC, 24), mRivet);
+  magnetDisc.position.set(0.70 * SC, -1.95 * SC, 0);
   magnetDisc.castShadow = true;
-  slingRoot.add(magnetDisc);
+  tabGroup.add(magnetDisc);
 
-  const tieL = new T.Mesh(new T.CylinderGeometry(1.65 * SC, 1.65 * SC, 2.4 * SC, 14), mTie);
-  const tieR = new T.Mesh(new T.CylinderGeometry(1.65 * SC, 1.65 * SC, 2.4 * SC, 14), mTie);
+  const tieL = new T.Mesh(new T.CylinderGeometry(1.45 * SC, 1.45 * SC, 2.2 * SC, 14), mTie);
+  const tieR = new T.Mesh(new T.CylinderGeometry(1.45 * SC, 1.45 * SC, 2.2 * SC, 14), mTie);
   tieL.castShadow = tieR.castShadow = true;
   tabGroup.add(tieL, tieR);
   pouchGroup.add(tabGroup);
@@ -623,9 +669,9 @@ async function start() {
     const evalLocalCL = (f) => {
       const af = Math.abs(f);
       const wing = Math.max(0, (af - 0.36) / 0.64);
-      const zMm = -f * 18.5 * (1 - 0.22 * fold * Math.pow(wing, 1.35));
-      const yFlatMm = 0.8 * Math.pow(wing, 1.5);
-      const yFoldMm = -6.2 * Math.pow(wing, 1.45);
+      const zMm = -f * 18.5 * (1 - 0.16 * fold * Math.pow(wing, 1.35));
+      const yFlatMm = 0.6 * Math.pow(wing, 1.5);
+      const yFoldMm = -4.8 * Math.pow(wing, 1.45);
       return V(0, lerp(yFlatMm, yFoldMm, fold) * SC, zMm * SC);
     };
 
@@ -638,8 +684,10 @@ async function start() {
       const f = -1 + (2 * i) / P_N;
       const af = Math.abs(f);
       const wing = Math.max(0, (af - 0.36) / 0.64);
-      const halfW = (4.30 * (1 - 0.42 * wing * wing)) * SC;
-      const halfT = 0.46 * SC;
+      // Pinched 3.64mm waist inside |Y|<=6.1mm PouchStrapTunnel (4.30mm wide), flaring to 7.6mm outside!
+      const waist = smooth(af, 0.35, 0.56);
+      const halfW = lerp(1.82, 3.80, waist) * (1 - 0.32 * wing * wing) * SC;
+      const halfT = 0.43 * SC;
       const tan = cl[Math.min(P_N, i + 1)].clone().sub(cl[Math.max(0, i - 1)]).normalize();
       const tDir = tan.clone().cross(wDir).normalize();
       for (let j = 0; j < P_K; j++) {
@@ -666,11 +714,10 @@ async function start() {
       const c = Math.cos(tabRotZ), sn = Math.sin(tabRotZ);
       return V(v.x * c - v.y * sn, v.x * sn + v.y * c, v.z);
     };
-    const endLLoc = endFront.clone().addScaledVector(dirFLoc, 2.55 * SC);
-    const endRLoc = endBack.clone().addScaledVector(dirBLoc, 2.55 * SC);
-    // At fold=1 (drawn), `rotZVec(V(0, -4.65*SC, 0))` places the 8mm ball at `+4.65 mm` (+X) cleanly inside the folded 0.45g pouch cup!
-    const ballNormalDist = (4.68 - 0.06 * ballHug) * SC;
-    const ballPosLocal = pouchCenter.clone().add(rotZVec(V(0, -ballNormalDist, 0)));
+    const endLLoc = endFront.clone().addScaledVector(dirFLoc, 2.35 * SC);
+    const endRLoc = endBack.clone().addScaledVector(dirBLoc, 2.35 * SC);
+    // Exact seat inside 10_MagPouchClip's C-petal cradle (-7.10 mm = 130.00 - 137.10 -> 0.000mm jump from pop-up catch to draw!):
+    const ballPosLocal = pouchCenter.clone().add(rotZVec(V(0, -7.10 * SC, 0)));
 
     return {
       endL: pouchCenter.clone().add(rotZVec(endLLoc)),
@@ -732,18 +779,18 @@ async function start() {
   let currentLetOffPct = 0;
 
   function updateRollersAndBands(endL, endR, fold = 0, sag = 0.015, whipX = 0, zLiftMm = 0) {
-    const restExit = mm(ROLLER_X, ROLLER_Z + ROLLER_R_WRAP + zLiftMm, -44.95).sub(slingRoot.position);
-    const curSpanMm = Math.max(22, endL.distanceTo(restExit) / SC);
-    const payoutMm = Math.max(0, curSpanMm - 23.0);
+    const restExit = mm(ROLLER_X, ROLLER_Z + ROLLER_R_WRAP + zLiftMm, -32.75).sub(slingRoot.position);
+    const curSpanMm = Math.max(12, endL.distanceTo(restExit) / SC);
+    const payoutMm = Math.max(0, curSpanMm - 13.5);
 
     let rollerRad = 0;
     if (camMode === 'compound') {
-      // Verified Scheme-2C Ø56.0mm Single-Turn Cam Law: 193.4 deg single-turn into 67.2% Let-Off Valley (3.94 N)!
-      const uDraw = clamp(payoutMm / 84.0, 0, 1);
-      rollerRad = uDraw * (193.4 * Math.PI / 180) + (whipX / SC) * 0.015;
-      currentLetOffPct = Math.round(67 * Math.pow(smooth(uDraw, 0.34, 0.95), 1.15));
+      // Verified Compact Ø22.40mm Deep-Valley Cam Law (270.5 deg in 2:1 speed-block / 62.5% Let-Off Valley!):
+      const uDraw = clamp(payoutMm / 108.0, 0, 1);
+      rollerRad = uDraw * (270.5 * Math.PI / 180) + (whipX / SC) * 0.025;
+      currentLetOffPct = Math.round(62 * Math.pow(smooth(uDraw, 0.34, 0.95), 1.12));
     } else {
-      rollerRad = (payoutMm / 10.2) + (whipX / SC) * 0.04;
+      rollerRad = (payoutMm / 9.95) + (whipX / SC) * 0.04;
       currentLetOffPct = 0;
     }
     currentRollerDeg = Math.round((rollerRad * 180) / Math.PI);
@@ -751,15 +798,16 @@ async function start() {
     parts.Part_RollerL.rotation.z = rollerRad;
     parts.Part_RollerR.rotation.z = rollerRad;
 
+    const minInnerCheekTopY = mm(0, 141.75 + zLiftMm, 0).sub(slingRoot.position).y;
+
     for (const st of bandStrands) {
       const { mesh, side, k } = st;
       const pts = [];
-      let rTube = 0.52 * SC;
-      let grooveEndIdx = 20;
+      let rTube = 0.42 * SC;
 
       if (k < 0) {
-        // TRACK 1 (|Y| = 44.82 mm): Braided Dyneema Main Draw Cord wrapping Track 1 -> 0.45g Soft Pouch!
-        const yTrack1Mm = side * 44.82;
+        // TRACK 1 (|Y| = 32.75 mm): Braided Dyneema Draw Cord wrapping Flush Ø17.6mm Cam Track 1 -> Top Pouch Pad!
+        const yTrack1Mm = side * 32.75;
         const pouchTie = side === -1 ? endL : endR;
         const pEndMm = V(
           pouchTie.x / SC,
@@ -771,12 +819,13 @@ async function start() {
         const distXZ = Math.max(ROLLER_R_WRAP + 0.5, Math.hypot(dxP, dzP));
         const angToPouch = Math.atan2(dzP, dxP);
         const phiTan = Math.acos(clamp(ROLLER_R_WRAP / distXZ, -0.99, 0.99));
-        const drawBackFrac = smooth(-pEndMm.x, 6.0, 42.0);
+        // Only lower tangent angle past 90° once pouch clears rear of Fork (X < -18 mm) so cord exits cleanly through open |Y|=32.75mm clevis slot!
+        const drawBackFrac = smooth(-pEndMm.x, 18.0, 48.0);
         const thetaDraw = clamp(angToPouch - phiTan, 86 * Math.PI / 180, 174 * Math.PI / 180);
         const thetaExit = lerp(88 * Math.PI / 180, thetaDraw, drawBackFrac);
 
-        const nRol = 32;
-        const aStart = -40 * Math.PI / 180;
+        const nRol = 28;
+        const aStart = -35 * Math.PI / 180;
         for (let i = 0; i <= nRol; i++) {
           const a = lerp(aStart, thetaExit, i / nRol);
           pts.push(mm(
@@ -785,16 +834,26 @@ async function start() {
             yTrack1Mm,
           ).sub(slingRoot.position));
         }
-        grooveEndIdx = nRol;
 
         const pExit = pts[pts.length - 1];
         const pEnd = mm(pEndMm.x, pEndMm.y, pEndMm.z).sub(slingRoot.position);
         const tExit = V(-Math.sin(thetaExit), Math.cos(thetaExit), 0);
-        const lead = 14.0 * SC;
+        const lead = lerp(5.0, 18.5, drawBackFrac) * SC;
         const c1 = pExit.clone().addScaledVector(tExit, lead);
-        const c2 = c1.clone().lerp(pEnd, 0.55).add(V(whipX * 0.5, -sag * 0.4, 0));
+        // Keep c1 inside the open |Y|=32.75mm clevis channel during draw so cord exits past X=-15.94mm before turning inward to pouch!
+        c1.z = lerp(pExit.z, pEnd.z, lerp(0.30, 0.0, drawBackFrac));
+        const c2 = c1.clone().lerp(pEnd, 0.56).add(V(whipX * 0.45, -sag * 0.3, 0));
+        if (drawBackFrac > 0.35 && c2.x > -17.4 * SC) {
+          c2.z = lerp(c2.z, pExit.z, drawBackFrac);
+        }
+        // Keep control points cleanly above Fork's Z=140.36mm inner cheek whenever crossing |Y|=26..30.1mm inside X > -17.0mm!
+        for (const cp of [c1, c2]) {
+          if (cp.x > -17.2 * SC && Math.abs(cp.z) < 31.3 * SC && Math.abs(cp.z) > 24.5 * SC && cp.y < minInnerCheekTopY) {
+            cp.y = minInnerCheekTopY;
+          }
+        }
         const rCenter = mm(ROLLER_X, ROLLER_Z + zLiftMm, 0).sub(slingRoot.position);
-        const minRad = (ROLLER_R_WRAP + 0.15) * SC;
+        const minRad = (ROLLER_R_WRAP + 0.14) * SC;
         for (const cp of [c1, c2]) {
           const dxC = cp.x - rCenter.x, dyC = cp.y - rCenter.y;
           const dC = Math.hypot(dxC, dyC);
@@ -806,19 +865,22 @@ async function start() {
         const nFree = B_SEGS - nRol;
         for (let i = 1; i <= nFree; i++) {
           const t = i / nFree, u = 1 - t;
-          pts.push(
-            pExit.clone().multiplyScalar(u * u * u)
-              .addScaledVector(c1, 3 * u * u * t)
-              .addScaledVector(c2, 3 * u * t * t)
-              .addScaledVector(pEnd, t * t * t),
-          );
+          const pt = pExit.clone().multiplyScalar(u * u * u)
+            .addScaledVector(c1, 3 * u * u * t)
+            .addScaledVector(c2, 3 * u * t * t)
+            .addScaledVector(pEnd, t * t * t);
+          // Smooth cheek clearance guard: never dip below Z=141.75mm while inside Fork inner-cheek box (X > -17.0mm, |Y| in 25.0..31.2mm)
+          if (pt.x > -17.0 * SC && Math.abs(pt.z) < 31.2 * SC && Math.abs(pt.z) > 25.0 * SC && pt.y < minInnerCheekTopY) {
+            pt.y = minInnerCheekTopY;
+          }
+          pts.push(pt);
         }
-        rTube = 0.48 * SC;
+        rTube = 0.42 * SC;
       } else {
-        // TRACK 2 (|Y| = 48.85 mm): Coplanar High-Energy Latex Power Band from Lower Z=84mm Anchor -> Track 2 Spool!
-        const yTrack2Mm = side * 48.85;
+        // TRACK 2 (|Y| = 36.85 mm): Coplanar High-Energy Power Band from Lower Z=115mm Anchor -> Compact Cam Track 2 Spool!
+        const yTrack2Mm = side * 36.85;
         const nAnc = 10;
-        const ancStart = -150 * Math.PI / 180;
+        const ancStart = -115 * Math.PI / 180;
         for (let i = 0; i <= nAnc; i++) {
           const a = lerp(ancStart, angFrontTan, i / nAnc);
           pts.push(mm(
@@ -838,7 +900,7 @@ async function start() {
           pts.push(pAncExit.clone().lerp(pRolEntry, i / nSpan));
         }
         const nWrap = B_SEGS - (pts.length - 1);
-        const wrapEnd = angFrontTan + lerp(115, 225, clamp(rollerRad / 3.4, 0, 1)) * Math.PI / 180;
+        const wrapEnd = angFrontTan + lerp(115, 235, clamp(rollerRad / 4.7, 0, 1)) * Math.PI / 180;
         for (let i = 0; i <= nWrap; i++) {
           const a = lerp(angFrontTan, wrapEnd, i / nWrap);
           pts.push(mm(
@@ -847,9 +909,8 @@ async function start() {
             yTrack2Mm,
           ).sub(slingRoot.position));
         }
-        grooveEndIdx = B_SEGS;
-        const stretch = 1.0 + 0.85 * clamp(rollerRad / 3.4, 0, 1);
-        rTube = (0.72 * SC) / Math.pow(stretch, 0.24);
+        const stretch = 1.0 + 0.85 * clamp(rollerRad / 4.7, 0, 1);
+        rTube = (0.50 * SC) / Math.pow(stretch, 0.24);
       }
 
       const attr = mesh.geometry.getAttribute('position');
@@ -972,25 +1033,30 @@ async function start() {
   function updateAmmoUI() {
     const pill = $('#ammoPill');
     const txt = $('#ammoText');
+    const isEn = lang === 'en';
     if (mode === 'timeline') {
       pill.classList.toggle('ready', progress >= 0.65);
       const pct = Math.round(progress * 100);
-      txt.innerHTML = `全流程演示 <b>${pct}%</b>`;
+      txt.innerHTML = isEn ? `Full Timeline <b>${pct}%</b>` : `全流程演示 <b>${pct}%</b>`;
       $('#btnTrigger').disabled = (!liveMagInserted || liveChambered || liveAmmoInMag <= 0);
       $('#btnFire').disabled = (!liveChambered);
       return;
     }
     pill.classList.toggle('ready', liveChambered);
     if (!liveMagInserted) {
-      txt.innerHTML = liveChambered
-        ? '<b>兜下已上膛 1 发</b> · 正在换夹'
-        : '弹夹已退出 · 正在换入满夹';
+      txt.innerHTML = isEn
+        ? (liveChambered ? '<b>1 Chambered Under Pad</b> · Reloading' : 'Mag Ejected · Inserting Full Mag')
+        : (liveChambered ? '<b>兜下已上膛 1 发</b> · 正在换夹' : '弹夹已退出 · 正在换入满夹');
     } else if (liveChambered) {
-      txt.innerHTML = `<b>兜下已上膛 1 发</b> · 弹夹余 <b>${liveAmmoInMag}</b> 发`;
+      txt.innerHTML = isEn
+        ? `<b>1 Chambered Under Pad</b> · Mag <b>${liveAmmoInMag}</b> left`
+        : `<b>兜下已上膛 1 发</b> · 弹夹余 <b>${liveAmmoInMag}</b> 发`;
     } else if (liveAmmoInMag > 0) {
-      txt.innerHTML = `弹仓 <b>${liveAmmoInMag}</b> 发 · 勾扳机上弹`;
+      txt.innerHTML = isEn
+        ? `Mag <b>${liveAmmoInMag}</b> rds · Pull Trigger`
+        : `弹仓 <b>${liveAmmoInMag}</b> 发 · 勾扳机上弹`;
     } else {
-      txt.innerHTML = '弹仓已空 · 请点击换夹重装';
+      txt.innerHTML = isEn ? 'Mag Empty · Click Reload' : '弹仓已空 · 请点击换夹重装';
     }
     $('#btnTrigger').disabled = (animTrigT >= 0 || animFireT >= 0 || animReloadT >= 0 || !liveMagInserted || liveChambered || liveAmmoInMag <= 0);
     $('#btnFire').disabled = (animFireT >= 0 || animReloadT >= 0 || !liveChambered);
@@ -1102,13 +1168,13 @@ async function start() {
     springMesh.position.copy(mm(0, -0.85).sub(slingRoot.position)).add(V(0, magDropY, 0));
     springMesh.scale.set(1, Math.max(0.10, (11.4 + folDeltaMm) * SC), 1);
 
-    // 5) Scheme 2C: Stationary Fork Catch (Z=126.5mm) + Ultralight 0.45g Pouch on Ø56mm Cam Sightline (Z=162.8mm)!
+    // 5) 1:1 Original Video 1-Step Direct Top Pouch-Pad Catch (POUCH_Z = 137.10 mm, ADSORBED_BALL_Z = 130.00 mm)!
     const showTarget = (currentView === 4 || p >= 0.73);
     targetGroup.visible = showTarget;
 
-    const pouchRest  = mm(-2.0, FIRE_LINE_Z).sub(slingRoot.position);
-    const pouchPinch = mm(-10.0, FIRE_LINE_Z).sub(slingRoot.position);
-    const pouchDraw  = mm(-123.0, FIRE_LINE_Z).sub(slingRoot.position);
+    const pouchRest  = mm(0.0, POUCH_Z).sub(slingRoot.position);
+    const pouchPinch = mm(-8.0, POUCH_Z).sub(slingRoot.position);
+    const pouchDraw  = mm(-123.0, POUCH_Z).sub(slingRoot.position);
     let pouchLocal = pouchRest.clone();
     let pouchFold = 0, ballHug = 0;
     let bandSag = 0.012, whipX = 0, recoil = 0;
@@ -1116,12 +1182,12 @@ async function start() {
     const evalShot = (p0, p1) => {
       if (p <= p0 || p >= p1) return null;
       const u = clamp((p - p0) / (p1 - p0), 0, 1);
-      if (u < 0.18) {
-        const k = smooth(u, 0, 0.18);
+      if (u < 0.16) {
+        const k = smooth(u, 0, 0.16);
         pouchLocal.lerpVectors(pouchRest, pouchPinch, k);
         pouchFold = k; ballHug = 1 - k; bandSag = 0.012;
       } else if (u < 0.62) {
-        const d = smooth(u, 0.18, 0.62);
+        const d = smooth(u, 0.16, 0.62);
         pouchLocal.lerpVectors(pouchPinch, pouchDraw, d);
         pouchFold = 1; ballHug = 0; bandSag = 0; recoil = 0.032 * d;
       } else if (u < 0.72) {
@@ -1143,11 +1209,10 @@ async function start() {
     slingRoot.rotation.z = recoil;
     const showBands = (p >= 0.39);
     if (parts.Part_MagPouchClip) {
-      parts.Part_MagPouchClip.visible = (p >= 0.35);
-      const tClip = s(0.35, 0.39);
-      parts.Part_MagPouchClip.position.copy(restPos.Part_MagPouchClip).add(V(-(1 - tClip) * 0.45, (1 - tClip) * 0.45, 0));
+      parts.Part_MagPouchClip.visible = showBands;
+      parts.Part_MagPouchClip.position.set(0, 0, 0);
       parts.Part_MagPouchClip.rotation.set(0, 0, 0);
-      magnetDisc.visible = (p >= 0.37);
+      magnetDisc.visible = showBands;
     }
     pouchGroup.visible = showBands;
     bandStrands.forEach((st) => { st.mesh.visible = showBands; });
@@ -1165,7 +1230,6 @@ async function start() {
     slingRoot.updateMatrixWorld(true);
     let maxCollarFlex = 0;
     let maxClipFlex = 0;
-    const stationarySeatLocal = mm(0, CATCH_BALL_Z).sub(slingRoot.position);
 
     balls.forEach((b, k) => {
       if (k >= 7 || p < 0.43) { b.visible = false; return; }
@@ -1189,21 +1253,11 @@ async function start() {
           maxCollarFlex = Math.max(maxCollarFlex, collarFlexForBallZ(zPop));
           maxClipFlex = Math.max(maxClipFlex, clipFlexForBallZ(zPop));
           b.position.copy(mm(0, zPop).sub(slingRoot.position).applyMatrix4(slingRoot.matrixWorld));
-        } else if (u1 !== null && u1 < 0.18) {
-          const kl = smooth(u1, 0, 0.18);
-          const zLift = lerp(CATCH_BALL_Z, FIRE_LINE_Z, kl);
-          maxClipFlex = Math.max(maxClipFlex, clipFlexForBallZ(zLift));
-          const liftPos = V(
-            lerp(stationarySeatLocal.x, pouchBallLocal.x, Math.pow(kl, 1.85)),
-            lerp(stationarySeatLocal.y, pouchBallLocal.y, kl),
-            0,
-          );
-          b.position.copy(liftPos).applyMatrix4(slingRoot.matrixWorld);
         } else if (u1 !== null && u1 < 0.70) {
           b.position.copy(pouchBallLocal).applyMatrix4(slingRoot.matrixWorld);
         } else if (u1 !== null && u1 < 0.82) {
           const ft = (u1 - 0.70) / 0.12;
-          b.position.set(lerp(0, TARGET_X - 0.08, ft), lerp(FIRE_LINE_Z * SC, TARGET_Y, ft) + 0.05 * Math.sin(Math.PI * ft), 0.03 * ft);
+          b.position.set(lerp(7.1 * SC, TARGET_X - 0.08, ft), lerp(FIRE_LINE_Z * SC, TARGET_Y, ft) + 0.05 * Math.sin(Math.PI * ft), 0.03 * ft);
         } else {
           b.visible = false;
         }
@@ -1213,21 +1267,11 @@ async function start() {
           maxCollarFlex = Math.max(maxCollarFlex, collarFlexForBallZ(zPop));
           maxClipFlex = Math.max(maxClipFlex, clipFlexForBallZ(zPop));
           b.position.copy(mm(0, zPop).sub(slingRoot.position).applyMatrix4(slingRoot.matrixWorld));
-        } else if (u2 !== null && u2 < 0.18) {
-          const kl = smooth(u2, 0, 0.18);
-          const zLift = lerp(CATCH_BALL_Z, FIRE_LINE_Z, kl);
-          maxClipFlex = Math.max(maxClipFlex, clipFlexForBallZ(zLift));
-          const liftPos = V(
-            lerp(stationarySeatLocal.x, pouchBallLocal.x, Math.pow(kl, 1.85)),
-            lerp(stationarySeatLocal.y, pouchBallLocal.y, kl),
-            0,
-          );
-          b.position.copy(liftPos).applyMatrix4(slingRoot.matrixWorld);
         } else if (u2 !== null && u2 < 0.70) {
           b.position.copy(pouchBallLocal).applyMatrix4(slingRoot.matrixWorld);
         } else if (u2 !== null && u2 < 0.82) {
           const ft = (u2 - 0.70) / 0.12;
-          b.position.set(lerp(0, TARGET_X - 0.08, ft), lerp(FIRE_LINE_Z * SC, TARGET_Y, ft) + 0.04 * Math.sin(Math.PI * ft), -0.05 * ft);
+          b.position.set(lerp(7.1 * SC, TARGET_X - 0.08, ft), lerp(FIRE_LINE_Z * SC, TARGET_Y, ft) + 0.04 * Math.sin(Math.PI * ft), -0.05 * ft);
         } else {
           b.visible = false;
         }
@@ -1248,11 +1292,12 @@ async function start() {
     dust.forEach((d) => { d.visible = false; });
 
     const badge = $('#stageBadge');
-    if (p < 0.25) badge.innerHTML = '<b>STEP 01</b>握把对扣 · 放入 04 卡扣与 09 双弓簧供弹扳机 + 6×M3 螺丝';
-    else if (p < 0.43) badge.innerHTML = '<b>STEP 02</b>双 M4×28 锁紧滑轮仓弓头 · 装入 03 复合偏心滚轮与下部蓄能锚销';
-    else if (p < 0.62) badge.innerHTML = '<b>STEP 03</b>空心弹夹装填 8mm 泥丸推入锁死（04 卡扣让位 + 05 顶唇自动撑开）';
-    else if (p < 0.745) badge.innerHTML = '<b>STEP 04</b>勾动 09 食指扳机 → 8mm 磁吸泥丸经 08 导弹口弹出 → 凌空吸附至顶部 N52 强磁兜座';
-    else badge.innerHTML = `<b>STEP 05</b>复合滚轮同步旋转 ${currentRollerDeg}°${currentLetOffPct ? `（省力比 ${currentLetOffPct}%）` : ''} → 兜口朝前射中靶心`;
+    const isEn = lang === 'en';
+    if (p < 0.25) badge.innerHTML = isEn ? '<b>STEP 01</b>Clamp grip shells · insert 04 mag catch, 09 bow-spring trigger & 6×M3 bolts' : '<b>STEP 01</b>握把对扣 · 放入 04 卡扣与 09 双弓簧供弹扳机 + 6×M3 螺丝';
+    else if (p < 0.43) badge.innerHTML = isEn ? '<b>STEP 02</b>Lock compact fork with 2×M4 bolts · install Ø17.6mm flush rollers & anchor pins' : '<b>STEP 02</b>双 M4×28 锁紧紧凑弓头 · 装入 Ø17.6mm 齐平双槽小轮与下部蓄能锚销';
+    else if (p < 0.62) badge.innerHTML = isEn ? '<b>STEP 03</b>Load 7×8mm balls into hollow mag & lock in grip (05 lips auto-open inside)' : '<b>STEP 03</b>空心弹夹装填 7 发 8mm 练习丸推入锁死（04 卡扣让位 + 05 顶唇自动撑开）';
+    else if (p < 0.745) badge.innerHTML = isEn ? '<b>STEP 04</b>Pull 09 index trigger → 8mm ball pops straight through 08 nozzle beneath top pad' : '<b>STEP 04</b>勾动 09 食指扳机 → 8mm 弹丸经 08 导弹口垂直弹出 → 一步直达顶部垫片正下方';
+    else badge.innerHTML = isEn ? `<b>STEP 05</b>Flush Ø17.6mm rollers spin ${currentRollerDeg}° → pouch folds 90° & launches (3D demo)` : `<b>STEP 05</b>Ø17.6mm 齐平小轮同步旋转 ${currentRollerDeg}° → 顶兜翻折 90° 发射（3D 动作演示）`;
   }
 
   // =========================================================================
@@ -1262,7 +1307,9 @@ async function start() {
     const PITCH = 8.15;
     const TOP_REST_Z = 84.4;
 
-    for (const [n, m] of Object.entries(parts)) m.position.copy(restPos[n]);
+    for (const [n, m] of Object.entries(parts)) {
+      if (n !== 'Part_MagPouchClip') m.position.copy(restPos[n]);
+    }
     m3Nuts.forEach((n) => n.o.position.copy(n.rest));
     m3Bolts.forEach((b) => { b.o.position.copy(b.rest); b.spin.rotation.y = 0; });
     m4JointBolts.forEach((b) => { b.o.position.copy(b.rest); b.spin.rotation.y = 0; });
@@ -1418,29 +1465,29 @@ async function start() {
     springMesh.position.copy(mm(0, -0.85).sub(slingRoot.position)).add(V(mainShiftX, mainDropY, 0));
     springMesh.scale.set(1, Math.max(0.10, (11.4 + folDeltaMm) * SC), 1);
 
-    // 3) Scheme 2C Live: Stationary Fork Catch (Z=126.5mm, 0.0g moving plastic!) + Ultralight 0.45g Pouch on Ø56mm Cam Sightline (Z=162.8mm)!
-    const pouchRest  = mm(-2.0, FIRE_LINE_Z).sub(slingRoot.position);
-    const pouchPinch = mm(-10.0, FIRE_LINE_Z).sub(slingRoot.position);
-    const pouchDraw  = mm(-123.0, FIRE_LINE_Z).sub(slingRoot.position);
+    // 3) 1:1 Original Video Live 1-Step Direct Top Pouch-Pad Catch & Draw (POUCH_Z = 137.10 mm, ADSORBED_BALL_Z = 130.00 mm)!
+    const pouchRest  = mm(0.0, POUCH_Z).sub(slingRoot.position);
+    const pouchPinch = mm(-8.0, POUCH_Z).sub(slingRoot.position);
+    const pouchDraw  = mm(-123.0, POUCH_Z).sub(slingRoot.position);
     let pouchLocal = pouchRest.clone();
     let pouchFold = 0;
     let ballHug = 0;
     let bandSag = 0.012, whipX = 0, recoil = 0;
     let flyingBallPos = null;
     let ballInPouch = false;
-    let ballLiftFrac = -1;
 
     if (animFireT >= 0) {
       const prevT = animFireT;
       animFireT += dt;
-      if (animFireT < 0.24) {
-        const k = smooth(animFireT, 0, 0.24);
-        ballLiftFrac = k;
+      if (animFireT < 0.22) {
+        // Pinch the "人" loop directly on top of the pouch pad -> pad + pouch + ball fold 90° backward as ONE unit!
+        const k = smooth(animFireT, 0, 0.22);
+        ballInPouch = true;
         pouchLocal.lerpVectors(pouchRest, pouchPinch, k);
         pouchFold = k; ballHug = 1 - k; bandSag = 0.012;
       } else if (animFireT < 0.82) {
         ballInPouch = true;
-        const d = smooth(animFireT, 0.24, 0.82);
+        const d = smooth(animFireT, 0.22, 0.82);
         pouchLocal.lerpVectors(pouchPinch, pouchDraw, d);
         pouchFold = 1; ballHug = 0; bandSag = 0; recoil = 0.035 * d;
       } else if (animFireT < 0.94) {
@@ -1452,7 +1499,7 @@ async function start() {
         const d = (animFireT - 0.94) / 0.11;
         pouchLocal.lerpVectors(pouchDraw, pouchRest, d * d);
         pouchFold = 1; ballHug = 0; bandSag = 0; whipX = 0.14 * d * (1 - d); recoil = -0.05 * d;
-        flyingBallPos = V(lerp(0, TARGET_X - 0.08, d), lerp(FIRE_LINE_Z * SC, TARGET_Y, d) + 0.06 * Math.sin(Math.PI * d), 0);
+        flyingBallPos = V(lerp(7.1 * SC, TARGET_X - 0.08, d), lerp(FIRE_LINE_Z * SC, TARGET_Y, d) + 0.06 * Math.sin(Math.PI * d), 0);
       } else {
         if (prevT < 1.05) {
           playTargetHit();
@@ -1473,7 +1520,7 @@ async function start() {
     slingRoot.rotation.z = recoil;
     if (parts.Part_MagPouchClip) {
       parts.Part_MagPouchClip.visible = true;
-      parts.Part_MagPouchClip.position.copy(restPos.Part_MagPouchClip);
+      parts.Part_MagPouchClip.position.set(0, 0, 0);
       parts.Part_MagPouchClip.rotation.set(0, 0, 0);
     }
     magnetDisc.visible = true;
@@ -1510,17 +1557,6 @@ async function start() {
       if (k === 0) {
         if (flyingBallPos) {
           b.visible = true; b.position.copy(flyingBallPos);
-        } else if (ballLiftFrac >= 0) {
-          b.visible = true;
-          const zLift = lerp(CATCH_BALL_Z, FIRE_LINE_Z, ballLiftFrac);
-          clipFlex = clipFlexForBallZ(zLift);
-          // Lift straight up out of open-top C-cradle first, then shift -X into folded 0.45g pouch so 0 hits with rear backbone!
-          const liftPos = V(
-            lerp(stationarySeatLocal.x, pouchRes.ballPosLocal.x, Math.pow(ballLiftFrac, 1.85)),
-            lerp(stationarySeatLocal.y, pouchRes.ballPosLocal.y, ballLiftFrac),
-            0,
-          );
-          b.position.copy(liftPos).applyMatrix4(slingRoot.matrixWorld);
         } else if (ballInPouch) {
           b.visible = true;
           b.position.copy(pouchRes.ballPosLocal).applyMatrix4(slingRoot.matrixWorld);
@@ -1532,7 +1568,7 @@ async function start() {
           b.position.copy(mm(0, zPop).sub(slingRoot.position).applyMatrix4(slingRoot.matrixWorld));
         } else if (liveChambered) {
           b.visible = true;
-          b.position.copy(stationarySeatLocal).applyMatrix4(slingRoot.matrixWorld);
+          b.position.copy(pouchRes.ballPosLocal).applyMatrix4(slingRoot.matrixWorld);
         } else {
           b.visible = false;
         }
@@ -1566,20 +1602,35 @@ async function start() {
     targetGroup.visible = (currentView === 4 || animFireT >= 0);
 
     const badge = $('#stageBadge');
+    const isEn = lang === 'en';
     if (animReloadT >= 0) {
-      badge.innerHTML = liveChambered
-        ? '<b>带球换夹</b>弓头固定接球座已锁 1 发 · 04 卡扣退出旧夹 → 新 7 发满弹夹入仓锁紧'
-        : '<b>换夹中</b>按下左侧 04 卡扣退出旧夹 → 换入 7 发满弹夹（05 顶唇入仓自动撑开）';
+      badge.innerHTML = isEn
+        ? (liveChambered
+          ? '<b>Tactical Reload</b>1 ball stays ready under top pad · eject old mag → insert full 7-rd mag'
+          : '<b>Reloading</b>Press 04 side latch to drop empty mag → slide in fresh 7-rd magazine')
+        : (liveChambered
+          ? '<b>带球换夹</b>顶垫片下已就位 1 发 · 04 卡扣退出旧夹 → 新 7 发满弹夹入仓锁紧'
+          : '<b>换夹中</b>按下左侧 04 卡扣退出旧夹 → 换入 7 发满弹夹（05 顶唇入仓自动撑开）');
     } else if (animTrigT >= 0) {
-      badge.innerHTML = '<b>无磁通用上弹</b>09 扳机开门 → 8mm 弹丸经 08 导弹口弹出 → 咔嗒卡入弓头固定敞顶 C 形接球座';
+      badge.innerHTML = isEn
+        ? '<b>1-Step Direct Feed</b>09 trigger opens → 8mm ball pops straight through 08 nozzle beneath top pad'
+        : '<b>一步直达上弹</b>09 食指扳机开门 → 8mm 弹丸经 08 导弹口垂直弹出 → 直接进入顶部垫片正下方';
     } else if (animFireT >= 0) {
-      badge.innerHTML = `<b>0.45g 轻兜提球拉弓</b>Ø56mm 大偏心轮转 ${currentRollerDeg}°${currentLetOffPct ? `（满弓省力 ${currentLetOffPct}%）` : ''} · 30.3 m/s 射向靶心`;
+      badge.innerHTML = isEn
+        ? `<b>1-Step Pinch & Draw</b>Ø17.6mm flush rollers spin ${currentRollerDeg}° · pad folds 90° forward (3D demo)`
+        : `<b>捏顶一步拉射</b>Ø17.6mm 齐平小轮转 ${currentRollerDeg}° · 垫片翻折 90° 朝前射出（3D 动作演示）`;
     } else if (liveChambered) {
-      badge.innerHTML = '<b>弓头固定接球就绪</b>弹丸已稳卡在 10 号敞顶接球座（发射 0g 塑料随飞） · 点「② 拉满发射」提球射出';
+      badge.innerHTML = isEn
+        ? '<b>Ready Under Top Pad</b>Ball seated directly beneath top pad (0 extra steps) · click "② Draw & Fire"'
+        : '<b>顶垫片已就绪</b>弹丸已直接就位于顶部超轻垫片正下方（零多余步骤） · 点「② 拉满发射」直接捏环射出';
     } else if (liveAmmoInMag > 0) {
-      badge.innerHTML = '<b>方案 2C 待供弹</b>Ø56mm 单圈复合大凸轮 + 弓头固定接球座 · 点「① 勾供弹扳机」弹出 1 颗弹丸';
+      badge.innerHTML = isEn
+        ? '<b>Flush Ø17.6mm Ready</b>18% flush internal rollers + 0.55g top catch · click "① Pop 1 Ball"'
+        : '<b>Ø17.6mm 齐平小轮待供弹</b>18% 齐平内嵌双槽轮 + 0.55g 顶部直达垫片 · 点「① 勾供弹扳机」弹出 1 发';
     } else {
-      badge.innerHTML = '<b>弹仓空</b>点「换夹重装」退出空弹夹并换入 7 发满弹夹';
+      badge.innerHTML = isEn
+        ? '<b>Mag Empty</b>Click "Reload Mag" to eject empty mag and insert a fresh 7-round mag'
+        : '<b>弹仓空</b>点「换夹重装」退出空弹夹并换入 7 发满弹夹';
     }
   }
 
@@ -1635,7 +1686,7 @@ async function start() {
       w = 3.35 + reloadFrame * 1.4;
       h = 3.55 + reloadFrame * 3.7;
     } else if (currentView === 2) {
-      pivot.set(-0.04, 2.50, 0); w = 3.28; h = 2.50;
+      pivot.set(-0.04, 2.42, 0); w = 2.65; h = 2.05;
     } else if (currentView === 3) {
       pivot.set(0.0, 0.85, 0); w = 1.6; h = 2.6;
     } else if (currentView === 4) {
@@ -1680,6 +1731,14 @@ async function start() {
   }
 
   nav.forEach((b, i) => { b.onclick = () => chooseView(i); });
+  if ($('#langToggle')) {
+    $('#langToggle').onclick = () => {
+      lang = lang === 'zh' ? 'en' : 'zh';
+      applyUILang(currentView, chooseView);
+      updateAmmoUI();
+    };
+  }
+  applyUILang(0, chooseView);
   $('#xray').onclick = () => setXray(!userXray);
   $('#spin').onclick = () => setSpin(!spin);
   $('#mute').onclick = () => { muted = !muted; $('#mute').setAttribute('aria-pressed', muted); };

@@ -1,115 +1,113 @@
-# Compound-Cam Magazine-Fed 8mm Toy Slingshot (Scheme 2C)
-# 弹夹供弹 Ø56mm 单圈复合大偏心轮弹弓（方案 2C · 100% 零支撑 3D 打印开源版）
+# Vibe Making · Flush Ø17.6mm Magazine-Fed 8mm Toy Slingshot (v2.0)
 
-[![Live 3D Interactive Demo](https://img.shields.io/badge/Live_3D_WebGL_Demo-Click_to_Play_Online-10b981?style=for-the-badge)](https://blacksoilshi.github.io/compound-mag-slingshot-3dp/)
-[![Zero Support](https://img.shields.io/badge/FDM_3D_Print-100%25_Zero_Support-0ea5e9?style=for-the-badge)](#3d-printing--3mf-plates--零支撑切片与分盘说明)
-[![Let-Off 67.2%](https://img.shields.io/badge/Full_Draw_Let--Off-67.2%25_(12N→3.94N)-8b5cf6?style=for-the-badge)](#first-principles-2-dof-multibody-physics-benchmark--实件多体动力学实测)
+> **[🇨🇳 阅读完整中文文档 (README_CN.md)](./README_CN.md)** · **[🎮 Live 3D Interactive Demo (EN / 中文)](https://blacksoilshi.github.io/compound-mag-slingshot-3dp/?lang=en)** · **[🎬 Watch Vibe Making Promo Film (EN)](./docs/video/vibe-making-promo-en-share.mp4)** · **[🎬 中文版宣传片](./docs/video/vibe-making-promo-zh-share.mp4)**
+
+[![Live 3D WebGL Demo](https://img.shields.io/badge/Live_3D_Demo-EN_%2F_中文_Interactive-10b981?style=for-the-badge)](https://blacksoilshi.github.io/compound-mag-slingshot-3dp/?lang=en)
+[![Zero Support](https://img.shields.io/badge/3D_Print-14_Parts_%C2%B7_0_Supports-0ea5e9?style=for-the-badge)](#3d-printing--zero-support-3mf-plates-a1-mini-ready)
+[![0 Overlaps](https://img.shields.io/badge/BVH_Mesh_Audit-1%2C275_Pairs_%C2%B7_0_Overlaps-8b5cf6?style=for-the-badge)](./PHYSICS_AND_FORCES_EN.md)
 [![License](https://img.shields.io/badge/License-MIT_%2B_CC_BY--SA_4.0-f59e0b?style=for-the-badge)](./LICENSE)
 
-> **🎮 [Play the Live Interactive 3D WebGL Mechanism Demo in Browser / 点击在线试玩三维交互拆装与靶场发射演示](https://blacksoilshi.github.io/compound-mag-slingshot-3dp/)**  
-> *(Pull the index-finger trigger to pop an 8mm ball into the stationary fork catch, then draw the Ø56mm compound cams into the 67.2% let-off valley and fire! / 支持网页端直接勾扳机上弹、透视内部连动、换弹夹、体验 Ø56mm 大偏心轮 67.2% 省力谷打靶！)*
+**From a single prompt to 14 zero-support watertight 3D-printable parts.**  
+This repository documents a complete **Vibe Making** hardware project: an open-source, 1:1 compact **7-round magazine-fed 8 mm toy slingshot** featuring **flush Ø17.6 mm internal dual-track rollers (18% fork-width proportion)**, an **index-finger bow-spring pop-up trigger**, and **two honest real-world top-catch build options** (sewn woven cloth pouch or a `0.55 g` 3D-printable compliant C-petal clip).
 
-![Exploded Assembly of All 14 Watertight Parts](./docs/exploded_assembly_14parts.png)
-
----
-
-## ✨ Highlights / 核心工程亮点
-
-### English Summary
-1. **7-Round In-Grip Magazine + Index-Finger Pop-Up Feed Trigger (`05` + `09`)**: Pull the compliant bow-spring trigger inside the finger loop (`5.4 mm` stroke) to release one 8mm ball straight up through the `Ø8.30 mm` centering feed collar (`08`) into the top catch—hands-free!
-2. **Stationary Fork-Mounted Universal Open-Top C-Petal Ball Catch (`10` — `0.00 g` Moving Plastic!)**:
-   - Traditional clip-on magnetic pouches force the rubber band to accelerate `~2.36 g` of plastic along with a `0.36 g` toy ball, wasting **85% of kinetic energy** as parasitic pouch mass.
-   - **Scheme 2C** locks the compliant PETG C-petal catch rigidly onto the fork shoulders (`20.1 gf` mechanical retention = `27–67 G` shake resistance, **no magnets or steel balls required**—works natively with **3D-printed balls, plastic toy BBs, and biodegradable soft clay balls**, while keeping an optional rear `Ø8×4 mm` N52 pocket). At launch, **only a `0.45 g` microfiber pouch** lifts the ball out of the open top!
-3. **Ø56.0 mm 8-Window Ultra-Light Single-Turn Dual-Track Compound Cams (`03L/03R` — `5.52 g`, `I = 1713.5 g·mm²`)**:
-   - Built-in **`MR84ZZ` (`4×8×3 mm`) ball-bearing seat** (also works on bare `M4×20` bolts without bearings at `66.0%` let-off!).
-   - Rotates only **`193.4°` (~half a turn)** over a `120 mm` draw so Track 2 (`R₂ = 13.1 mm, e₂ = 9.5 mm @ +30°`) drops cleanly into an **`r = 3.60 mm` short-lever valley** while Track 1 (`R₁ = 24.4 mm, e₁ = 2.0 mm @ -150°`) pays out braided Dyneema cord.
-   - Verified by 1-µs 2-DOF unilateral-string multibody ODE on the actual exported STLs at an identical **`12.00 N`** peak pull: **holding force drops to `3.94 N` (`67.2%` let-off)** while 3D-printed ball velocity jumps from `16.94 m/s` to **`30.27 m/s` (`+78.7%` velocity / `3.2×` kinetic energy; `+23.9%` faster even than a bare `0.45 g` pouch direct-band slingshot)**!
-4. **100% Support-Free FDM Printing & Exhaustive Zero-Overlap Mesh QA**:
-   - All **14 watertight STL parts** print flat on the bed with **`0` slicer supports** (`0.00%` overhang `>55°` on the `Ø56 mm` cams, stationary ball catch, and printable practice ball; `853` horizontal `0.20 mm` slices 100% closed).
-   - Verified **`0` triangle intersections** across `1,275` static part pairs (`141` adjacent clearances measured to `0.0001 mm` in [`docs/exact_clearances_141_pairs.csv`](./docs/exact_clearances_141_pairs.csv)), `360°` cam rotation, and `1 ms` full-cycle web simulation.
-
-### 中文简介（大白话版）
-1. **握把内置 7 发弹簧弹夹 + 食指勾动自动上弹（`05` + `09`）**：食指在护环内往回轻勾 `5.4 mm`，弹夹压簧就会把 1 颗 8mm 弹丸顺着 `08` 居中导弹口垂直顶进弓头正上方的接球座。
-2. **10 号「弓头固定敞顶 C 形接球座」——彻底砍掉随飞塑料负担（`0.00 g` 随动塑料）**：
-   - 旧版随动抱球座（`2.36 g`）跟着弹丸一起飞会抢走 85% 的动能；**方案 2C** 把接球座固定在弓头双肩燕尾槽上**原地不动**，无需磁铁和铁珠就能稳稳卡住 **3D 打印丸（0.36g）、空心塑料玩具丸（0.30g）和普通环保软泥丸（0.74g）**。拉弓时只用 **`0.45 g` 超轻软皮兜**从敞顶把球提走射出，射完无需等皮兜回正即可秒供下一发。
-3. **03 号「Ø56.0 mm 八窗超轻单圈双槽大偏心轮」——满弓省力 `67.2%`、初速提升 `+78.7%`**：
-   - 单轮 8 窗镂空仅重 **`5.52 g`**（`0.00%` 悬垂免支撑平打），底面自带 **`MR84ZZ`（`4×8×3 mm`）微型轴承窝**（不买轴承直接穿 `M4×20` 螺丝光杆同样能达到 **`66.0%` 省力、`29.82 m/s` 初速**）。
-   - 拉满 `120 mm` 全程只转 **`193.4°`（半圈）**，满弓维持力从 `12.00 N` 骤降到 **`3.94 N`（省力 `67.2%`）**；`0.36 g` 打印丸初速从 `16.94 m/s` 跃升至 **`30.27 m/s`（提速 `+78.7%`；即便对比完全无塑料座的纯 `0.45 g` 轻皮兜直拉 `24.43 m/s`，也在省力 `67.2%` 的同时净提速 `+23.9%`）**！
+![Vibe Making Evolution: v1.0 Ø56mm → v1.5 Ø22.4mm → v2.0 Ø17.6mm Flush Rollers & Woven Pouch](./docs/en/04_vibe_making_evolution_en.png)
 
 ---
 
-## 🔬 Internal Cutaway & 8-Stage Chronological Storyboard / 内部结构剖切与 8 步连发时序
+## ✨ What Changed in Unified v2.0 (The Vibe Making Iteration Arc)
 
-![Internal Cutaway Diagram](./docs/cutaway_mechanism.png)
+Every aesthetic and mechanical review in this project went straight back into parametric Blender/BMesh Python CAD (`src/build_functional.py`), automated zero-overlap audits (`src/qa_audit_functional.py`), and Cycles look-dev:
 
-![8-Stage Shoot-to-Catch Chronological Storyboard](./docs/shoot_to_catch_8stage_storyboard.png)
-
----
-
-## 📊 First-Principles 2-DOF Multibody Physics Benchmark / 实件多体动力学实测
-
-Measured directly from the exported STL tetrahedral inertia (`03_CompoundRoller`: `6031.9 mm³`, `5.516 g`, `I_axle = 1713.47 g·mm²`) via `1 µs` 2-DOF unilateral-string ODE ([`src/verify_compound_2dof_ode.py`](./src/verify_compound_2dof_ode.py)), with all configurations normalized to the **exact same `12.00 N` peak finger pull and `120.0 mm` draw**:
-
-![2-DOF Multibody Physics Verification](./docs/compound_2dof_ode_benchmark.png)
-
-| Configuration (`12.00 N` Peak Pull · `120 mm` Draw) | Cam Rotation | Hold @ Full Draw | **Let-Off %** | Stored Energy | **0.36g Printed Ball** | **0.74g Clay Ball** |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **1A. Baseline Direct Band + Moving Clip (2.36g)** | `0.0°` | `12.00 N` | `0.0%` | `0.589 J` | `16.94 m/s` | `16.09 m/s` |
-| **1C. Mini Ø21.7mm Cam + Moving Clip (2.36g)** | `600.7°` | `7.07 N` | `41.1%` | `0.627 J` | `18.64 m/s` (`+10.0%`) | `17.62 m/s` (`+9.5%`) |
-| **2A. Direct Band + Bare 0.45g Soft Pouch (No Cam)** | `0.0°` | `12.00 N` | `0.0%` | `0.559 J` | `24.43 m/s` (`+44.2%`) | `21.98 m/s` (`+36.6%`) |
-| **2C-M4. Scheme 2C Ø56mm Cam (Bare M4 Shaft, No Bearing)** | **`193.4°`** | **`4.08 N`** | **`66.0%`** | **`0.849 J`** | **`29.82 m/s`** (**`+76.0%`**) | **`26.88 m/s`** (**`+67.1%`**) |
-| **2C-BRG. Scheme 2C Ø56mm Cam (`MR84ZZ` Bearing + Fixed Catch)** | **`193.4°`** | **`3.94 N`** | **`67.2%`** | **`0.865 J`** | **`30.27 m/s`** (**`+78.7%`**) | **`27.30 m/s`** (**`+69.7%`**) |
+1. **Shrunk Outboard Cams (`Ø56.0 mm`) → Flush Internal Rollers (`Ø17.6 mm`, 18% Fork Ratio)**:
+   - Retired the oversized `Ø56.0 mm` external wheels (`111.8 mm` wide) that broke the original compact silhouette.
+   - Unified both printable CAD and 3D film visuals to **`Ø17.60 × 8.80 mm` flush dual-track rollers** tucked completely below the `140.36 mm` crest of the **`91.98 mm` compact fork** (`1.04 g` each, `I_axle = 34.4 g·mm²`, `0.00%` overhang, built-in **`MR84ZZ` `4×8×3 mm` bearing pocket**—also runs directly on bare `M4×20` bolts).
+   - Raised the printable fork's clevis floor (`Z = 121.40 mm`, `+1.00 mm` clean gap below the wheel) to remove excess negative space underneath the smaller roller.
+2. **One-Step Direct Pop-Up Under the Top Pad (No Extra Lift Step)**:
+   - Removed the stationary fork-mounted catch that forced an extra manual lift. Pulling the `09` bow-spring index trigger (`5.4 mm` stroke) pops one 8 mm ball straight through the `08` centering nozzle directly beneath the top pouch—pinch the top loop and draw in one continuous motion.
+3. **Strict Engineering Honesty: Animation vs. Real-World Physics**:
+   - In our 3D concept animations, the orange ball pops cleanly beneath a soft dark-grey stitched cloth pouch to illustrate the one-step action.
+   - **Real-world physics fact**: An isolated 8 mm printed PETG ball (`11_PracticeBall.stl`, `254.3 mm³`, estimated `0.323 g`) experiences `3.17 mN` downward gravity once clear of the follower, and **`≈ 0 N` magnetic attraction on plain non-magnetic plastic/PLA/PETG**. A magnet alone **cannot suspend non-magnetic plastic balls**!
+   - Therefore, v2.0 ships **two honest real-world build options**:
+     - **Option A — Woven Cloth Pouch**: Sew a soft dark-grey woven pouch for tactile feel; optionally hide a tiny `Ø6×1.8 mm` N52 magnet inside the center fold **only when shooting ferromagnetic clay balls**.
+     - **Option B — `0.55 g` 3D-Printable C-Petal Top Pad (`10_MagPouchClip.stl`)**: Thread the included `0.55 g` (`0.00%` overhang) PETG C-petal clip onto the center of the cloth pouch for **magnet-free mechanical capture** of printed, plastic, or plain clay balls!
+   - All unverified launch-speed and let-off marketing claims have been removed from our public deliverables until physically measured on printed hardware.
 
 ---
 
-## 🖨️ 3D Printing & 3MF Plates / 零支撑切片与分盘说明
+## 🔬 Full Bilingual Engineering Diagrams / 详细双语工程图解
 
-![Zero-Support 14-Part Build Plate](./docs/build_plate_zero_support.png)
+All 6 technical diagrams are available in both **[English (`docs/en/`)](./docs/en/)** and **[Chinese (`docs/zh/`)](./docs/zh/)** using 100% original self-rendered CAD & WebGL assets:
 
-**Disable ALL supports (`Support = OFF`) in your slicer!** Every bolt hole, nut socket, magazine bore, and dual-track cam bevel uses `≤45°` self-supporting geometry (`~179.9 g` total PETG):
+### 1. Internal Cutaway Mechanism
+![Internal Cutaway Mechanism (EN)](./docs/en/01_cutaway_mechanism_en.png)
 
-| Ready-to-Slice 3MF File | Bed Footprint | Recommended Slicer Settings (PETG / ABS / ASA) |
-| --- | --- | --- |
-| [`3mf/All_In_One_14Parts_整盘打印14件.3mf`](./3mf/All_In_One_14Parts_整盘打印14件.3mf) | `237.2 × 186.3 mm` *(Bambu P1S / X1C / A1)* | `0.16 mm` layer · `4–5` walls · `35–40%` Gyroid · **0 Supports** · `4 mm` outer brim ONLY on `06B` & `07` |
-| [`3mf/PlateA_Frame_3Parts_分盘A高强承力骨架3件.3mf`](./3mf/PlateA_Frame_3Parts_分盘A高强承力骨架3件.3mf) | `175.4 × 181.3 mm` *(`01A`, `01B`, `02`)* | `0.16 mm` layer · **`5–6` walls** · **`50%` Gyroid infill** · **0 Supports** · No brim |
-| [`3mf/PlateB_Cams_Mag_11Parts_分盘B大轮与弹夹小件11件.3mf`](./3mf/PlateB_Cams_Mag_11Parts_分盘B大轮与弹夹小件11件.3mf) | `148.6 × 100.2 mm` *(**A1 Mini compatible!**)* | `0.16 mm` layer · **`3–4` walls** · **`25–30%` Gyroid** · **0 Supports** · `4 mm` brim ONLY on `06B` & `07` *(clone `11_PracticeBall` 10–20× for extra ammo!)* |
+### 2. Complete 14-Part Zero-Support Exploded Assembly
+![14-Part Exploded Assembly (EN)](./docs/en/02_exploded_assembly_en.png)
 
-- **Complete Bill of Materials (BOM)**: See **[`BOM.md`](./BOM.md)** (~$2.50 / ¥15–18 standard M3/M4 bolts + 1 light spring; works without magnets or bearings!).
-- **Detailed Chinese Rigging & Assembly Guide**: See **[`GUIDE_CN.md`](./GUIDE_CN.md)**.
-- **Individual Watertight STLs (`14` parts)**: Located in **[`stl/`](./stl/)**.
+### 3. Exact 0.0001 mm Clearance Audit & Honest Newtonian Force Breakdown
+Read the full written analysis in **[`PHYSICS_AND_FORCES_EN.md`](./PHYSICS_AND_FORCES_EN.md)** ([中文版 `PHYSICS_AND_FORCES_CN.md`](./PHYSICS_AND_FORCES_CN.md)) and raw 145-pair CSV in **[`docs/exact_clearances_145_pairs.csv`](./docs/exact_clearances_145_pairs.csv)**.
+
+![Clearance Audit and Honest Force Breakdown (EN)](./docs/en/05_clearance_and_force_analysis_en.png)
+
+### 4. 8-Stage Chronological Action Storyboard (1 ms Audited)
+![8-Stage Action Storyboard (EN)](./docs/en/06_8stage_action_storyboard_en.png)
 
 ---
 
-## 🛠️ Repository Layout & Rebuilding from Source / 仓库目录与参数化重构建
+## 🖨️ 3D Printing & Zero-Support 3MF Plates (A1 Mini Ready!)
+
+![Zero-Support 14-Part Build Plate (EN)](./docs/en/03_build_plate_zero_support_en.png)
+
+**Disable ALL supports (`Support = OFF`) in your slicer.** Every bolt bore, captive hex nut socket, dovetail rail, and `Ø17.6 mm` flush roller uses `≤45°` self-supporting geometry (`14/14` STLs pass `qa_check.py --profile print` with `0` errors / `0` warnings; `846` closed `0.20 mm` horizontal slices; **`~136.4 g`** total PETG).
+
+| Ready-to-Slice 3MF File | Bed Footprint | Printer Fit | Recommended Slicer Settings (PETG / ABS / Nylon) |
+| --- | :---: | :---: | --- |
+| [`3mf/PlateA_Frame_3Parts_分盘A高强承力骨架3件.3mf`](./3mf/PlateA_Frame_3Parts_分盘A高强承力骨架3件.3mf) | **`175.4 × 156.4 mm`** | **Bambu A1 Mini (`180×180`) + All** | `0.16 mm` layer · **`5–6` walls** · **`50%` Gyroid** · **0 Supports** · No brim |
+| [`3mf/PlateB_Cams_Mag_11Parts_分盘B大轮与弹夹小件11件.3mf`](./3mf/PlateB_Cams_Mag_11Parts_分盘B大轮与弹夹小件11件.3mf) | **`109.5 × 91.0 mm`** | **Bambu A1 Mini (`180×180`) + All** | `0.16 mm` layer · **`3–4` walls** · **`25–30%` Gyroid** · **0 Supports** · **`4 mm` brim ONLY on `06B` & `07`** |
+| [`3mf/All_In_One_14Parts_整盘打印14件.3mf`](./3mf/All_In_One_14Parts_整盘打印14件.3mf) | **`219.0 × 157.4 mm`** | **P1S / X1C / A1 / Ender-3 (`≥220`)** | All 14 parts on one plate · `4–5` walls · `35–40%` Gyroid · **0 Supports** |
+
+- **Bill of Materials (~$2.50 USD / ¥15 RMB)**: **[`BOM.md`](./BOM.md)**
+- **Full Assembly & Rigging Guides**: **[English `GUIDE_EN.md`](./GUIDE_EN.md)** · **[中文 `GUIDE_CN.md`](./GUIDE_CN.md)**
+- **Individual Watertight STLs (`14` parts)**: **[`stl/`](./stl/)**
+
+---
+
+## 🛠️ Repository Layout & Rebuilding From Source
 
 ```text
-├── index.html                  # Standalone interactive 3D WebGL viewer (GitHub Pages live demo)
-├── BOM.md                      # Bilingual (EN + ZH) Bill of Materials & 14-part print checklist
-├── GUIDE_CN.md                 # Full Chinese cam-rigging & 4-step assembly manual
-├── 3mf/                        # 3 ready-to-slice zero-support multi-part 3MF plates
-├── stl/                        # All 14 watertight individual STL files
-├── cad/                        # Editable Blender 5.3 project (.blend) & 13-part GLB (.glb)
-├── src/                        # 100% parametric Blender Python CAD + 2-DOF physics ODE + QA scripts
-└── docs/                       # Studio cutaway/exploded posters, MP4 video & 141-pair clearance CSV
+├── index.html                      # Bilingual (EN / 中文) standalone interactive 3D WebGL demo
+├── README.md / README_CN.md        # Complete English & Chinese documentation
+├── BOM.md                          # Bilingual Bill of Materials & 14-part print checklist
+├── GUIDE_EN.md / GUIDE_CN.md       # Step-by-step printing, rigging & assembly manuals
+├── PHYSICS_AND_FORCES_EN.md / _CN  # 145-pair clearance report & honest force separation
+├── 3mf/                            # 3 zero-support 3MF plates (Plate A & B both A1 Mini ready!)
+├── stl/                            # All 14 watertight individual STL files
+├── cad/                            # Editable Blender 5.3 assembly (.blend) & 13-part web GLB
+├── docs/
+│   ├── en/                         # 6 high-resolution English technical diagrams (PNG)
+│   ├── zh/                         # 6 high-resolution Chinese technical diagrams (PNG)
+│   ├── video/                      # Bilingual 1080p Vibe Making promo films (EN & ZH MP4)
+│   └── exact_clearances_145_pairs.csv
+└── src/                            # Parametric Blender Python CAD, QA audit, diagram & film code
 ```
 
-To regenerate all 14 STLs, 3MFs, and `.blend` from scratch with Blender 5.2+ / 5.3:
+Regenerate all 14 STLs, 3MFs, `.blend`, and QA audits cleanly with Blender 5.2+ / 5.3:
 ```bash
 blender -b --factory-startup --python-exit-code 1 -P src/build_functional.py
-blender -b --factory-startup --python-exit-code 1 -P src/verify_compound_2dof_ode.py
+blender -b --factory-startup --python-exit-code 1 -P src/qa_audit_functional.py
 ```
 
 ---
 
-## ⚠️ Safety Notice / 安全玩具声明
+## ⚠️ Safety Notice
 
-- **Safe Toy Ammo Only**: Designed strictly for **lightweight 8 mm 3D-printed practice balls (`0.36 g`, `11_PracticeBall.stl`), hollow plastic toy BBs (`0.30 g`), or biodegradable soft clay balls (`0.74 g`)** paired with light latex bands (`4.5–12 N` draw).
-- **NEVER shoot steel balls, metal shot, glass marbles, or stones.**
-- Print structural parts (`01A`, `01B`, `02`, `03L/R`, `10`) in tough **PETG / ABS / ASA / Nylon** (do NOT use brittle matte PLA). Always wear **eye protection** during assembly and target practice, and never aim at people or animals.
+- **Safe Lightweight Toy Ammo Only**: Designed strictly for **lightweight 8 mm 3D-printed practice balls (`0.323 g`, `11_PracticeBall.stl`), hollow plastic toy BBs, or biodegradable soft clay balls** with light toy bands.
+- **NEVER launch steel balls, metal shot, glass marbles, or stones.**
+- Print load-bearing parts (`01A`, `01B`, `02`, `03L/R`, `10`) in tough **PETG / ABS / ASA / Nylon** (avoid brittle matte PLA). Always wear **eye protection** during assembly and target practice, and never aim at people or animals.
 
 ---
 
-## 📜 License / 开源协议
+## 📜 License
 
-- **Parametric CAD Scripts, Physics Solvers & Web 3D Viewer (`src/`, `index.html`)**: [**MIT License**](./LICENSE)
-- **3D Printable Models, CAD Assemblies & Documentation (`stl/`, `3mf/`, `cad/`, `docs/`)**: [**Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)**](./LICENSE)
+- **Parametric CAD Scripts, QA Tools, Film Code & Web Viewer (`src/`, `index.html`)**: [**MIT License**](./LICENSE)
+- **3D Printable Models, CAD Assemblies & Documentation (`stl/`, `3mf/`, `cad/`, `docs/`)**: [**CC BY-SA 4.0**](./LICENSE)

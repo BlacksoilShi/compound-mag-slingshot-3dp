@@ -282,11 +282,11 @@ aim(cam, (-14.0, 5.0, 80.0))
 bpy.context.view_layer.update()
 
 cut_anchors = {
-    "mag_clip":     proj((-2.0, 4.5, 126.5), W_CUT, H_CUT),
-    "adsorbed_ball":proj((0.0, 0.0, 126.5), W_CUT, H_CUT),
+    "mag_clip":     proj((0.0, 3.0, 143.5), W_CUT, H_CUT),
+    "adsorbed_ball":proj((0.0, 0.0, 130.0), W_CUT, H_CUT),
     "ready_ball":   proj((0.0, 0.0, 113.5), W_CUT, H_CUT),
     "feed_collar":  proj((6.0, 2.0, 112.5), W_CUT, H_CUT),
-    "band_clamp_r": proj((-2.0, 47.0, 148.0), W_CUT, H_CUT),
+    "band_clamp_r": proj((-3.6, 35.2, 136.0), W_CUT, H_CUT),
     "fork_m4":      proj((0.0, 14.0, 108.0), W_CUT, H_CUT),
     "cam_wedge":    proj((5.0, 4.0, 87.5), W_CUT, H_CUT),
     "feed_trig":    proj((39.5, 0.0, 86.0), W_CUT, H_CUT),
@@ -334,13 +334,13 @@ dup(demo["Demo_N52_Magnet_8x4"], col_exp, offset=(-36.0, 0.0, 76.0))
 dup(demo["Demo_ClayBall_06"], col_exp, offset=(0.0, 0.0, -48.0))
 dup(demo["Demo_Spring_0.35x7.0"], col_exp, offset=(0.0, 0.0, -86.0))
 
-add_dashed_axis(col_exp, (0, 0, -118), (0, 0, 232))
-add_dashed_axis(col_exp, (-36, 0, 202.5), (0, 0, 202.5))
+add_dashed_axis(col_exp, (0, 0, -118), (0, 0, 236))
+add_dashed_axis(col_exp, (-36, 0, 211.2), (0, 0, 211.2))
 add_dashed_axis(col_exp, (0, -40, 45), (0, 38, 45))
 add_dashed_axis(col_exp, (-56, 0, 45), (-14, 0, 45))
 add_dashed_axis(col_exp, (10, 0, 91.8), (85, 0, 91.8))
-add_dashed_axis(col_exp, (-2.0, -47.0, 170), (-16.0, -79.0, 194))
-add_dashed_axis(col_exp, (-2.0,  47.0, 170), (-16.0,  79.0, 194))
+add_dashed_axis(col_exp, (-3.6, -35.2, 165.2), (-17.6, -67.2, 189.2))
+add_dashed_axis(col_exp, (-3.6,  35.2, 165.2), (-17.6,  67.2, 189.2))
 add_dashed_axis(col_exp, (0, -32, -54), (0, 0, -54))
 
 set_only_collections({"_Exploded"})
@@ -355,9 +355,9 @@ bpy.context.view_layer.update()
 exp_anchors = {
     "01A":    proj((0.0, -52.0, 62.0), W_EXP, H_EXP),
     "01B":    proj((0.0,  50.0, 50.0), W_EXP, H_EXP),
-    "02":     proj((0.0,  46.0, 156.0), W_EXP, H_EXP),
-    "03L":    proj((-16.0, -79.0, 194.0), W_EXP, H_EXP),
-    "03R":    proj((-16.0,  79.0, 194.0), W_EXP, H_EXP),
+    "02":     proj((0.0,  36.0, 156.0), W_EXP, H_EXP),
+    "03L":    proj((-17.6, -67.2, 189.2), W_EXP, H_EXP),
+    "03R":    proj((-17.6,  67.2, 189.2), W_EXP, H_EXP),
     "04":     proj((-73.0, 0.0, 42.0), W_EXP, H_EXP),
     "09":     proj(( 82.0, 0.0, 86.0), W_EXP, H_EXP),
     "05":     proj((0.0,  -6.0, -24.0), W_EXP, H_EXP),
@@ -365,9 +365,9 @@ exp_anchors = {
     "06B":    proj((0.0,   0.0, -121.0), W_EXP, H_EXP),
     "07":     proj((0.0, -36.0, -54.0), W_EXP, H_EXP),
     "08":     proj((0.0,   0.0, 171.0), W_EXP, H_EXP),
-    "10":     proj((-18.0,  4.0, 202.5), W_EXP, H_EXP),
-    "11":     proj((0.0,   0.0, 230.5), W_EXP, H_EXP),
-    "ball":   proj((0.0,   0.0, 230.5), W_EXP, H_EXP),
+    "10":     proj((-18.0,  4.0, 213.0), W_EXP, H_EXP),
+    "11":     proj((0.0,   0.0, 234.0), W_EXP, H_EXP),
+    "ball":   proj((0.0,   0.0, 234.0), W_EXP, H_EXP),
 }
 sc.render.filepath = str(QA_DIR / "exploded_raw.png")
 bpy.ops.render.render(write_still=True)
@@ -435,14 +435,14 @@ sc.render.resolution_x = W_MAG
 sc.render.resolution_y = H_MAG
 cam.location = Vector((-105.0, -320.0, 150.0))
 cam_d.ortho_scale = 76.0
-aim(cam, (0.0, 4.0, 126.5))
+aim(cam, (0.0, 4.0, 130.0))
 bpy.context.view_layer.update()
 
 mag_anchors = {
-    "pinch_loop":   proj((0.0, 2.5, 148.5), W_MAG, H_MAG),
-    "n52_magnet":   proj((0.0, 1.5, 138.4), W_MAG, H_MAG),
-    "pouch_strap":  proj((0.0, 9.0, 135.8), W_MAG, H_MAG),
-    "adsorbed_ball":proj((0.0, 0.0, 131.4), W_MAG, H_MAG),
+    "pinch_loop":   proj((0.0, 2.0, 146.5), W_MAG, H_MAG),
+    "n52_magnet":   proj((0.7, 1.5, 135.2), W_MAG, H_MAG),
+    "pouch_strap":  proj((0.0, 10.0, 137.1), W_MAG, H_MAG),
+    "adsorbed_ball":proj((0.0, 0.0, 130.0), W_MAG, H_MAG),
     "feed_collar":  proj((4.5, 2.0, 112.5), W_MAG, H_MAG),
     "roller_r":     proj((-3.6, 35.2, 131.2), W_MAG, H_MAG),
     "trig_gate":    proj((3.5, 0.0, 91.8), W_MAG, H_MAG),

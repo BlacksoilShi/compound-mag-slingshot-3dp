@@ -98,21 +98,21 @@ TRIG_STROKE = 5.40    # Index-finger pull distance along -X to open Ø9.2mm ball
 FORK_M4_Y = 14.0
 FORK_M4_Z = 107.8
 
-# Compound-Bow Scheme 2C: Outboard Ø56.0mm Single-Turn Dual-Track Cams + Coplanar Lower Power-Band Anchors (all in mm)
-ROLLER_Y = 47.00         # Center Y of Left (-47.00) & Right (+47.00) outboard double-shear cam yokes
-ROLLER_W = 7.80          # Sleek ultra-light 7.80 mm cam width (|Y| = 43.10..50.90)
-CLEVIS_Y_IN = 42.60      # Inner yoke cheek outer face (0.5000 mm clearance!)
-CLEVIS_Y_OUT = 51.40     # Outer yoke cheek inner face (0.5000 mm clearance!)
-YOKE_Y_IN_WALL = 38.10
-YOKE_Y_OUT_WALL = 55.90
-ROLLER_X = -2.00         # Upper M4x20 + MR84ZZ (4x8x3mm) Ball-Bearing Ø56mm Compound Cam axle X
-ROLLER_Z = 136.00        # Upper Ø56mm Compound Cam axle Z (cam bottom = 108.00 mm, top string line = 160.50 mm!)
-ROLLER_R_FLANGE = 28.00  # Exact Ø56.00 mm outer diameter!
-ROLLER_R_GROOVE = 24.40  # Track 1 eccentric draw-string groove base radius (e1 = 2.00 mm @ -150°)
-ROLLER_ECC_R = 9.50      # Track 2 opposite-phase power-band spool eccentricity (R2 = 13.10 mm, e2 = 9.50 mm @ +30° -> valley r=3.60mm!)
+# Compact 1:1 Flush-Mounted Dual-Track Eccentric Cams + Built-In MR84ZZ Bearings (Matches Original Video Look!)
+ROLLER_Y = 35.20         # Exact 1:1 original Fork clevis center |Y| = 35.20 mm (total Fork width = 91.98 mm!)
+ROLLER_W = 8.80          # Sleek 8.80 mm cam width (|Y| = 30.80..39.60 mm inside 30.10..40.30 mm clevis -> +0.70mm gap!)
+CLEVIS_Y_IN = 30.10      # Inner cheek outer face (+0.7000 mm clearance to cam!)
+CLEVIS_Y_OUT = 40.30     # Outer cheek inner face (+0.7000 mm clearance to cam!)
+YOKE_Y_IN_WALL = 26.00
+YOKE_Y_OUT_WALL = 45.99
+ROLLER_X = -3.60         # Flush top clevis M4x20 + MR84ZZ (4x8x3mm) cam axle X
+ROLLER_Z = 131.20        # Flush top clevis cam axle Z (Ø17.60 mm cam top = 140.00 mm < 140.36 mm Fork top — 100% flush!)
+ROLLER_R_FLANGE = 8.80   # Exact 1:1 original-video Ø17.60 mm flush diameter (~18% visible rim / 91.98 mm Fork!)
+ROLLER_R_GROOVE = 7.50   # Track 1 eccentric draw-cord groove floor radius (e1 = 0.70 mm @ -150°)
+ROLLER_ECC_R = 1.55      # Track 2 opposite-phase eccentric power spool (R2 = 5.85, e2 = 1.55 @ +30° -> valley r = 4.30 mm!)
 ROLLER_ECC_DEG = 30.0
-ANCHOR_X = -4.00         # Lower M4x20 Power-Band Anchor Cross-Pin X (coplanar at |Y|=47.00 mm!)
-ANCHOR_Z = 84.00         # Lower Power-Band Anchor Z (52.04 mm coplanar span below cam axle!)
+ANCHOR_X = -4.20         # Lower M4x20 Power-Band Anchor Cross-Pin X (coplanar at |Y|=35.20 mm!)
+ANCHOR_Z = 115.00        # Lower Power-Band Anchor Z (tucked neatly inside lower Fork wing!)
 
 # Mag Catch geometry constants
 CATCH_PIVOT_X = -14.0
@@ -1006,85 +1006,75 @@ def build_fork_and_compound_rollers():
     mod_fb.use_clamp_overlap = True
     apply_mod(fork, mod_fb.name)
 
-    # 2. Twin Outboard Double-Shear Ø56mm Compound Cam Yokes & Coplanar Lower Power-Band Anchor Arms (100% flat on -X!)
-    # Every surface starts dead-flat on X = -X_FORK (-15.94 mm = Z_bed 0.00) with <=45-deg bevels -> 0.00% overhang!
+    # 2. Original 1:1 Compact Flush EndPlates (弓头侧盖 |Y| = 42.90..45.99 mm) + Flush Internal Roller Clevis!
     for s in (-1, 1):
-        arm_yz = [
-            (s * 33.50, 104.50),
-            (s * YOKE_Y_IN_WALL, 94.00),
-            (s * YOKE_Y_IN_WALL, 79.40),
-            (s * (YOKE_Y_IN_WALL + 1.80), 77.60),
-            (s * (YOKE_Y_OUT_WALL - 1.80), 77.60),
-            (s * YOKE_Y_OUT_WALL, 79.40),
-            (s * YOKE_Y_OUT_WALL, 141.40),
-            (s * (YOKE_Y_OUT_WALL - 1.80), 143.20),
-            (s * 35.00, 140.20),
-        ]
-        yoke = extrude_profile(f"OutboardYoke_{s}", arm_yz, "yz", -X_FORK, 5.20,
-                               chamfer_b=0.60)
-        bool_op(fork, yoke, "UNION")
-
+        ep_pts = rounded_rect(0.0, uz(2.801), 2.0 * X_FORK, u(0.528), 2.4, n=8)
+        ya = s * u(0.883)
         yb = s * YOKE_Y_OUT_WALL
-        bool_diff_all(fork, make_engraved_channel(f"YokeCirc_{s}",
-                                                  [(-11.2, 83.0), (-11.2, 137.0)],
-                                                  yb, s, width=1.05, depth=0.55))
-        bool_diff_all(fork, make_engraved_channel(f"YokeChev_{s}",
-                                                  [(-11.2, 98.5), (-3.0, 101.5), (2.2, 98.5)],
-                                                  yb, s, width=1.00, depth=0.55))
+        ep = extrude_profile(f"EndPlate_{s}", ep_pts, "xz", min(ya, yb), max(ya, yb),
+                             chamfer_a=(0.55 if s < 0 else 0.0),
+                             chamfer_b=(0.55 if s > 0 else 0.0))
+        bool_op(fork, ep, "UNION")
 
-        # 3A. Open-Top/Front Upper Clevis Slot (|Y| = 41.90..52.10 mm, Z = 106.20..173.80 mm):
-        # Clears Ø56.00 mm Cam (ROLLER_Z=136.0, R=28.0 -> Z_min=108.00 mm) by +1.80 mm at bottom & +0.50 mm on both sides!
+        bool_diff_all(fork, make_engraved_channel(f"EpRibA_{s}", [(-2.2, 121.5), (-2.2, 134.0)],
+                                                  yb, s, width=0.95, depth=0.55))
+        bool_diff_all(fork, make_engraved_channel(f"EpRibB_{s}", [( 2.2, 121.5), ( 2.2, 134.0)],
+                                                  yb, s, width=0.95, depth=0.55))
+        bool_diff_all(fork, make_engraved_channel(f"EpChev_{s}", [(-9.5, 118.0), (0.0, 120.4), (9.5, 118.0)],
+                                                  yb, s, width=0.95, depth=0.55))
+
+        # 3A. Flush Top Roller Clevis Slot (|Y| = 30.10..40.30 mm, Z = 121.40..146.00 mm):
+        # Tightly hugs the Ø17.60 mm Flush Cam (Z_min=122.40 mm) by +1.00 mm at bottom & +0.70 mm per side (no empty bottom hole!)
         y_lo, y_hi = min(s * CLEVIS_Y_IN, s * CLEVIS_Y_OUT), max(s * CLEVIS_Y_IN, s * CLEVIS_Y_OUT)
-        upper_clevis = make_box(f"UpperCamClevis_{s}", (0.0, s * ROLLER_Y, 140.0),
-                                (2.0 * X_FORK + 12.0, y_hi - y_lo, 67.60))
+        upper_clevis = make_box(f"UpperCamClevis_{s}", (0.0, s * ROLLER_Y, 133.70),
+                                (2.0 * X_FORK + 10.0, y_hi - y_lo, 24.60))
         bool_op(fork, upper_clevis, "DIFFERENCE")
 
-        # 3B. Through-X Lower Power-Band Anchor Slot (|Y| = 42.60..51.40 mm, Z = 75.0..90.20 mm)
-        #     + Top-Down (+X) Coplanar Band Corridor Groove (X = -0.80..+8.00 mm, Z = 75.0..108.0 mm -> 0% overhang,
-        #       leaves 15.14 mm solid rear bridge X=-15.94..-0.80 while giving rubber band a 100% rub-free straight line!)
-        lower_clevis = make_box(f"LowerAnchorClevis_{s}", (0.0, s * ROLLER_Y, 82.60),
-                                (2.0 * X_FORK + 12.0, y_hi - y_lo, 15.20))
-        band_corridor = make_box(f"PowerBandCorridor_{s}", (3.60, s * ROLLER_Y, 92.00),
-                                 (8.80, y_hi - y_lo, 34.00))
-        bool_diff_all(fork, [lower_clevis, band_corridor])
+        # 3B. Upward-Open (+X on print bed -> 0.00% overhang!) Lower Power-Band Anchor Slot & Front Corridor:
+        # Keeps solid silver floor directly under the Ø17.6mm roller at X < -2.40 while giving front band a rub-free path!
+        lower_clevis = make_box(f"LowerAnchorClevis_{s}", (5.30, s * ROLLER_Y, 115.20),
+                                (27.40, y_hi - y_lo, 8.20))
+        front_corridor = make_box(f"FrontBandCorridor_{s}", (8.30, s * ROLLER_Y, 120.50),
+                                  (21.40, y_hi - y_lo, 5.00))
+        bool_diff_all(fork, [lower_clevis, front_corridor])
 
-        # 3C. Teardrop M4x20 Axle & Anchor Bores + Outer Counterbores (|Y|=56.60) + Inner Hex Nut Sockets (|Y|=37.40)!
+        # 3C. Built-in Ø2.30 mm 2:1 Twin-Strand Draw-Cord Tie-Off Eyelet on Front Inner Cheek (X=+8.20, Z=136.00)!
+        td_tie = teardrop_circle(8.20, 136.00, 1.15, peak_dir=(1, 0), n=22)
+        bool_op(fork, extrude_profile(f"FrontCordTie_{s}", td_tie, "xz",
+                                      min(s * 24.0, s * 31.0), max(s * 24.0, s * 31.0)), "DIFFERENCE")
+
+        # 3D. Teardrop M4x20 Axle & Anchor Bores + Flush Outer Counterbores + Captive Inner Hex Nut Sockets!
         for ax_name, ax_x, ax_z in (("RollerAxle", ROLLER_X, ROLLER_Z), ("PowerAnchor", ANCHOR_X, ANCHOR_Z)):
             td_ax = teardrop_circle(ax_x, ax_z, 2.18, peak_dir=(1, 0), n=28)
             bool_op(fork, extrude_profile(f"{ax_name}Thru_{s}", td_ax, "xz",
-                                          min(s * 34.0, s * 60.0), max(s * 34.0, s * 60.0)), "DIFFERENCE")
+                                          min(s * 24.0, s * 48.0), max(s * 24.0, s * 48.0)), "DIFFERENCE")
 
             td_cb = teardrop_circle(ax_x, ax_z, 3.85, peak_dir=(1, 0), n=32)
-            cb_y0 = s * (YOKE_Y_OUT_WALL - 2.80)
+            cb_y0 = s * 43.10
             cb_y1 = s * (YOKE_Y_OUT_WALL + 2.00)
             bool_op(fork, extrude_profile(f"{ax_name}CB_{s}", td_cb, "xz",
                                           min(cb_y0, cb_y1), max(cb_y0, cb_y1)), "DIFFERENCE")
 
             hex_pts = teardrop_hex_xz(ax_x, ax_z, 7.30)
-            ny0 = s * (YOKE_Y_IN_WALL - 2.00)
-            ny1 = s * (YOKE_Y_IN_WALL + 2.40)
-            bool_op(fork, extrude_profile(f"{ax_name}Nut_{s}", hex_pts, "xz",
-                                          min(ny0, ny1), max(ny0, ny1)), "DIFFERENCE")
-
-    # 3D. Rear-Entry (-X) Twin Mounting Tenon Slots on Central U-Trough Shoulders for Stationary `10_弓头固定接球座`!
-    # Floor at Z=114.40 mm leaves 1.05 mm solid wall above ForkTenonSock (113.35 mm) and clears 01A/01B tenons (113.00 mm)!
-    for s in (-1, 1):
-        shelf_xy = [
-            (-X_FORK - 2.0, min(s * 9.40, s * 15.80)),
-            ( 2.20,         min(s * 9.40, s * 15.80)),
-            ( 5.40,         s * 12.60),
-            ( 2.20,         max(s * 9.40, s * 15.80)),
-            (-X_FORK - 2.0, max(s * 9.40, s * 15.80)),
-        ]
-        bool_op(fork, extrude_profile(f"CatchShelf_{s}", shelf_xy, "xy", 116.40, 135.00), "DIFFERENCE")
-        mort_xy = [
-            (-X_FORK - 2.0, min(s * 11.30, s * 14.30)),
-            ( 1.70,         min(s * 11.30, s * 14.30)),
-            ( 3.20,         s * 12.80),
-            ( 1.70,         max(s * 11.30, s * 14.30)),
-            (-X_FORK - 2.0, max(s * 11.30, s * 14.30)),
-        ]
-        bool_op(fork, extrude_profile(f"CatchMortise_{s}", mort_xy, "xy", 114.40, 116.80), "DIFFERENCE")
+            if ax_name == "RollerAxle":
+                ny0, ny1 = s * 23.50, s * 28.35
+                bool_op(fork, extrude_profile(f"{ax_name}Nut_{s}", hex_pts, "xz",
+                                              min(ny0, ny1), max(ny0, ny1)), "DIFFERENCE")
+            else:
+                # Rear-entry (-X) captive nut slot for lower anchor (0.00% overhang on -X bed & zero-clip rear assembly!)
+                r_hex = 7.30 / sqrt(3.0)
+                hz_hex = 7.30 * 0.5
+                hx_hex = 0.5 * r_hex
+                slot_xz = [
+                    (ax_x + hx_hex + hz_hex, ax_z),
+                    (ax_x + hx_hex, ax_z + hz_hex),
+                    (-X_FORK - 2.0, ax_z + hz_hex),
+                    (-X_FORK - 2.0, ax_z - hz_hex),
+                    (ax_x + hx_hex, ax_z - hz_hex),
+                ]
+                ny0, ny1 = s * 25.95, s * 28.35
+                bool_op(fork, extrude_profile(f"{ax_name}NutSlot_{s}", slot_xz, "xz",
+                                              min(ny0, ny1), max(ny0, ny1)), "DIFFERENCE")
 
     # 4. Central Vertical Ø 8.8 mm Ball Feed Port + Snap-In Retaining Collar Seat
     td_bore = teardrop_circle(0.0, 0.0, R_BORE, peak_dir=(1, 0), n=36)
@@ -1128,36 +1118,33 @@ def build_fork_and_compound_rollers():
         bool_op(fork, make_hex_prism(f"ForkM4Nut_{s}", ((X_FORK + 2.0 + nut_x_in) * 0.5, s * FORK_M4_Y, FORK_M4_Z),
                                      7.30, 5.80, axis="x", rot_deg=0.0), "DIFFERENCE")
 
-    # Trim dead-flat mating bottom ONLY on central body (|Y| <= 36.5 mm) so outboard lower anchor arms reach Z=77.6 mm!
-    bool_op(fork, make_box("TrimForkBot", (0.0, 0.0, FORK_Z_BOT - 5.0), (120.0, 73.0, 10.0)), "DIFFERENCE")
-    bool_op(fork, make_box("TrimForkNegX", (-X_FORK - 5.0, 0.0, 115.0), (10.0, 160.0, 110.0)), "DIFFERENCE")
+    bool_op(fork, make_box("TrimForkBot", (0.0, 0.0, FORK_Z_BOT - 5.0), (120.0, 120.0, 10.0)), "DIFFERENCE")
+    bool_op(fork, make_box("TrimForkNegX", (-X_FORK - 5.0, 0.0, 120.0), (10.0, 120.0, 80.0)), "DIFFERENCE")
 
     cleanup_mesh(fork)
     check_manifold_quick(fork, "02_供弹弓头_Fork")
 
     # -----------------------------------------------------------------------
-    # PART 3: 03L & 03R_Ø56.0mm 超轻镂空单圈双槽复合大偏心轮 (Scheme 2C + MR84ZZ Bearing Seat!)
+    # PART 3: 03L & 03R_原版18%比例 Ø17.60mm 齐平内嵌双槽偏心小轮 (内建 MR84ZZ 4x8x3 轴承座 · 0.00% 悬垂!)
     # -----------------------------------------------------------------------
-    hw = ROLLER_W * 0.5  # 3.90 mm
+    hw = ROLLER_W * 0.5  # 4.40 mm -> |Y| = 30.80..39.60 mm
     cam_slices = [
-        (0.00, 27.65, 0.00,    0.0),  # Z_bed = 0 flat rim
-        (0.35, 28.00, 0.00,    0.0),  # 45-deg bottom chamfer -> exact Ø56.00 mm outer diameter!
-        (0.75, 28.00, 0.00,    0.0),  # Thin lightweight inner flange rim
-        (1.25, 24.40, 2.00, -150.0),  # Step-in to Track 1: Single-Turn Eccentric Draw-String Cam
-        (2.45, 24.40, 2.00, -150.0),  # Track 1 groove floor (1.20 mm wide for Ø0.8-1.0mm Dyneema cord)
-        (3.95, 25.90, 2.00, -150.0),  # <=45-deg self-supporting rise (dr=1.50 <= du=1.50 mm -> 0.00% overhang!)
-        (4.30, 25.90, 2.00, -150.0),  # Thin Center Divider Flange rim (max swing = 27.90 <= 28.00 mm)
-        (4.95, 13.10, 9.50,   30.0),  # Step-in to Track 2: Deep-Valley High-Let-Off Power-Band Spool (valley r = 3.60 mm -> >66% Let-Off!)
-        (6.55, 13.10, 9.50,   30.0),  # Track 2 spool floor (1.60 mm wide)
-        (7.80, 14.35, 9.50,   30.0),  # <=45-deg self-supporting rise (dr=1.25 <= du=1.25 mm -> 0.00% overhang!)
+        (0.00, 8.45, 0.00,    0.0),  # Z_bed = 0 flat rim
+        (0.35, 8.80, 0.00,    0.0),  # 45-deg bottom chamfer -> exact Ø17.60 mm flush diameter (18% of 91.98mm Fork!)
+        (0.85, 8.80, 0.00,    0.0),  # Inner flange rim
+        (1.35, 7.50, 0.70, -150.0),  # Step-in to Track 1: Draw-Cord Groove (R1=7.50, e1=0.70 @ -150°; >=2.72mm wall to bearing!)
+        (2.60, 7.50, 0.70, -150.0),  # Track 1 groove floor (1.25 mm wide)
+        (3.85, 8.10, 0.70, -150.0),  # <=45-deg self-supporting rise (dr=0.60 <= du=1.25 -> 0.00% overhang! max swing = 8.80 mm!)
+        (4.25, 8.10, 0.70, -150.0),  # Center Divider Flange rim
+        (4.75, 5.85, 1.55,   30.0),  # Step-in to Track 2: Eccentric Power Spool (R2=5.85, e2=1.55 @ +30° -> valley r = 4.30 mm!)
+        (7.35, 5.85, 1.55,   30.0),  # Track 2 spool floor (2.60 mm wide)
+        (8.80, 7.20, 1.55,   30.0),  # <=45-deg self-supporting outer lip (dr=1.35 <= du=1.45 -> 0.00% overhang! max swing = 8.75 mm!)
     ]
 
     def build_dual_track_cam(rname: str, s: int, yc: float):
         bm = bmesh.new()
-        n_seg = 96
+        n_seg = 72
         r_bore = 2.14  # Ø4.28 mm M4 shaft clearance bore
-        y_bed = yc - s * hw
-        y_top = yc + s * hw
         outer_rings = []
         for u_b, r_sl, e_r, e_deg in cam_slices:
             yw = yc + s * (-hw + u_b)
@@ -1169,9 +1156,8 @@ def build_fork_and_compound_rollers():
                 ring.append(bm.verts.new((ROLLER_X + ex + r_sl * cos(a), yw, ROLLER_Z + ez + r_sl * sin(a))))
             outer_rings.append(ring)
 
-        # Stepped self-supporting inner bore with built-in MR84ZZ (4x8x3 mm) Ball-Bearing Seat on bed side!
-        # u_b = 0.00..3.05: R = 4.08 mm (MR84ZZ bearing pocket); u_b = 3.05..4.99: 45-deg conical taper to R = 2.14 mm M4 bore!
-        bore_specs = [(0.00, 4.08), (3.05, 4.08), (4.99, r_bore), (7.80, r_bore)]
+        # Built-in MR84ZZ (4x8x3 mm) Ball-Bearing Seat on bed side (u_b=0..2.30 -> 45-deg cone to R=2.14 at u_b=4.24 < 4.30!)
+        bore_specs = [(0.00, 4.08), (2.30, 4.08), (4.24, r_bore), (8.80, r_bore)]
         bore_rings = []
         for u_b, rb in bore_specs:
             yw = yc + s * (-hw + u_b)
@@ -1205,63 +1191,10 @@ def build_fork_and_compound_rollers():
         yc = s * ROLLER_Y
         roller = build_dual_track_cam(rname, s, yc)
 
-        c2x = ROLLER_X + 9.50 * cos(rad(30.0))
-        c2z = ROLLER_Z + 9.50 * sin(rad(30.0))
-        c1x = ROLLER_X + 2.00 * cos(rad(-150.0))
-        c1z = ROLLER_Z + 2.00 * sin(rad(-150.0))
-
-        # 1) Top-side (+Z_bed) web-thinning pocket across the exposed Track-1 crescent (thins 4.30mm disc to 1.85mm -> cuts 45% mass, 0% overhang!)
-        cres_pocket = make_cyl(f"CresWebThin_{tag}", (c1x, yc + s * (-hw + 3.40), c1z), 22.60, 3.10, axis="y", segs=64)
-        bool_op(cres_pocket, make_cyl(f"CresKeepC2_{tag}", (c2x, yc, c2z), 15.80, ROLLER_W + 6.0, axis="y", segs=56), "DIFFERENCE")
-        bool_op(cres_pocket, make_cyl(f"CresKeepHub_{tag}", (ROLLER_X, yc, ROLLER_Z), 6.00, ROLLER_W + 6.0, axis="y", segs=36), "DIFFERENCE")
-        bool_op(roller, cres_pocket, "DIFFERENCE")
-
-        # 2) Dyneema Draw-String & Power-Band Tie-Off Anchor Bores (Ø2.30 mm)
-        for t_nm, r_tie, deg_tie in (("StrTie", 20.80, -150.0), ("BandTie", 19.60, 30.0)):
-            tx = ROLLER_X + r_tie * cos(rad(deg_tie))
-            tz = ROLLER_Z + r_tie * sin(rad(deg_tie))
-            bool_op(roller, make_cyl(f"{t_nm}_{tag}", (tx, yc, tz), 1.15, ROLLER_W + 3.0, axis="y", segs=22), "DIFFERENCE")
-
-        # 3) 5 Ultra-Light Bicycle-Spoke Windows in the Track-1 Crescent (72..288 deg -> cuts outer inertia I_axle by >3x, 0% overhang!)
-        spoke_spans = ((66.0, 108.0), (116.0, 158.0), (166.0, 198.0), (206.0, 246.0), (254.0, 294.0))
-        for k, (a0, a1) in enumerate(spoke_spans):
-            n_arc = 14
-            outer_arc, inner_arc = [], []
-            for j in range(n_arc + 1):
-                f = j / n_arc
-                ang = rad(a0 + (a1 - a0) * f)
-                dx1, dz1 = cos(ang), sin(ang)
-                b1 = (ROLLER_X - c1x) * dx1 + (ROLLER_Z - c1z) * dz1
-                r_out = -b1 + sqrt(max(1.0, b1 * b1 - ((ROLLER_X - c1x)**2 + (ROLLER_Z - c1z)**2 - 22.55**2)))
-                if a0 == 206.0 and f < 0.35:
-                    r_out = min(r_out, 18.20)  # solid boss around StrTie @ -150° (210°)!
-                if a0 == 166.0 and f > 0.65:
-                    r_out = min(r_out, 18.20)
-                b2 = (ROLLER_X - c2x) * dx1 + (ROLLER_Z - c2z) * dz1
-                disc2 = b2 * b2 - ((ROLLER_X - c2x)**2 + (ROLLER_Z - c2z)**2 - 15.95**2)
-                r_in = max(5.90, (-b2 + sqrt(disc2)) if disc2 > 0 else 5.90)
-                if r_out < r_in + 1.40:
-                    r_out = r_in + 1.40
-                outer_arc.append((ROLLER_X + r_out * dx1, ROLLER_Z + r_out * dz1))
-                inner_arc.append((ROLLER_X + r_in * dx1,  ROLLER_Z + r_in * dz1))
-            win_pts = outer_arc + list(reversed(inner_arc))
-            bool_op(roller, extrude_profile(f"CamCresWin_{tag}_{k}", win_pts, "xz",
-                                            yc - hw - 1.5, yc + hw + 1.5), "DIFFERENCE")
-
-        # 4) 3 Large Spoke Windows inside the Track-2 Lobe (+30° side -> 0% overhang!)
-        for k, (a0, a1) in enumerate(((-64.0, -6.0), (4.0, 56.0), (66.0, 124.0))):
-            n_arc = 12
-            outer_arc, inner_arc = [], []
-            for j in range(n_arc + 1):
-                f = j / n_arc
-                ang = rad(a0 + (a1 - a0) * f)
-                r_loc_out = 9.20 if (a0 == 4.0 and 0.25 < f < 0.75) else 11.20
-                outer_arc.append((c2x + r_loc_out * cos(ang), c2z + r_loc_out * sin(ang)))
-                inner_arc.append((c2x + 4.20 * cos(ang),      c2z + 4.20 * sin(ang)))
-            lobe_poly = outer_arc + list(reversed(inner_arc))
-            lobe_cut = extrude_profile(f"CamLobeWin_{tag}_{k}", lobe_poly, "xz", yc - hw - 1.5, yc + hw + 1.5)
-            bool_op(lobe_cut, make_cyl(f"HubKeep_{tag}_{k}", (ROLLER_X, yc, ROLLER_Z), 5.65, ROLLER_W + 6.0, axis="y", segs=32), "DIFFERENCE")
-            bool_op(roller, lobe_cut, "DIFFERENCE")
+        # Cord/Band tie-off bore in the +30° eccentric lobe (Ø1.70 mm, r=5.65 -> +0.72mm solid wall to MR84ZZ bearing!)
+        tx = ROLLER_X + 5.65 * cos(rad(30.0))
+        tz = ROLLER_Z + 5.65 * sin(rad(30.0))
+        bool_op(roller, make_cyl(f"BandTie_{tag}", (tx, yc, tz), 0.85, ROLLER_W + 3.0, axis="y", segs=20), "DIFFERENCE")
 
         cleanup_mesh(roller)
         check_manifold_quick(roller, rname)
@@ -1589,52 +1522,74 @@ def build_feed_trigger():
 
 
 # ===========================================================================
-# PART 10: 10_顶部磁吸捏环座_MagPouchClip -> UPGRADED TO SCHEME 2C STATIONARY FORK-MOUNTED BALL CATCH!
-# (Mounts rigidly onto 02_Fork U-trough shoulders so 0.00 g of plastic flies with the 0.45 g pouch!)
+# PART 10: 10_顶部磁吸捏环座_MagPouchClip (1:1 Original Video Top Pouch-Pad Position + Ultra-Light ~0.52g Skeleton!)
+#   - Popped ball snaps DIRECTLY onto the underside of this top pouch pad (1-step grab & pull, 0 extra steps!)
+#   - Twin compliant PETG C-petal claws catch non-magnetic 3D-printed/plastic/mud balls + optional Ø6x1.8 N52 pocket!
 # ===========================================================================
-POUCH_STRAP_Z_BOT = 159.95
-POUCH_STRAP_Z_TOP = 161.05  # Ultralight 0.45 g soft microfiber pouch parked on Ø56mm Cam top firing line (Z = 160.50 mm!)
-MAG_CLIP_X_REAR   = -8.80   # Dead-flat -X=-8.80 mm print bed face -> 0.00% overhang, 100% support-free!
-ADSORBED_BALL_Z   = 126.50  # Popped-up ball rests in stationary open-top C-petal cradle (34.0 mm clear below firing line!)
-N52_MAG_X_CEN     = -6.45   # Optional rear Ø8x4 mm N52 magnet (-8.45..-4.45 mm, +0.50mm clear behind R=3.95mm ball!)
+POUCH_STRAP_Z_BOT = 136.65
+POUCH_STRAP_Z_TOP = 137.55  # Stretched taut right across top of Fork (Z_mid = 137.10 mm, matches original video!)
+MAG_CLIP_X_REAR   = -3.30   # Dead-flat -X=-3.30 mm print bed face -> 0.00% overhang, 100% support-free!
+ADSORBED_BALL_Z   = 130.00  # Popped ball snaps directly beneath top pouch pad at (0, 0, 130.00)!
+N52_MAG_Z_CEN     = 135.15  # Optional Ø6x1.8 mm micro-magnet directly above ball (Z = 134.25..136.05 mm!)
 
 
 def build_mag_pouch_clip():
-    print("\n--- Building 10_弓头固定接球座 (Scheme 2C Stationary Fork-Mounted Open-Top C-Petal Ball Catch, 0.0g Moving Mass!) ---", flush=True)
-    cz = ADSORBED_BALL_Z  # 126.50 mm
+    print("\n--- Building 10_顶部超轻接球捏环垫片 (1:1 Top Pouch-Pad Direct Catch + ~0.52g Featherweight Skeleton!) ---", flush=True)
+    cz = ADSORBED_BALL_Z  # 130.00 mm
     r_seat = 4.18         # +0.2300 mm radial clearance around R=3.95 mm ball!
 
-    arch_yz = (
+    # 1. Single-piece YZ profile: Bottom 38-deg funnel + 7.64mm C-petal claws + Pouch Saddle + Top "人" Pinch Loop!
+    outer_yz = (
         [
-            (-15.45, 116.65), (-15.45, 120.40),
-            (-11.20, 124.10), (-5.28,  125.10), (-5.28,  128.60), (-4.25,  129.10),
+            ( 4.85, 126.95),
+            ( 5.85, 127.40),
+            ( 5.55, 130.40),
+            ( 6.10, 134.30),
+            ( 6.10, 138.00),
+            ( 4.50, 139.50),
+            ( 2.35, 147.20),
         ]
-        + arc2d(0.0, cz, r_seat, 155.0, 205.0, 10)
+        + arc2d(0.0, 147.20, 2.35, 0.0, 180.0, 10)
         + [
-            (-4.95, 123.10), (-9.75, 119.80), (-9.75, 116.65),
-            (-11.55, 116.65), (-11.55, 114.65), (-14.05, 114.65), (-14.05, 116.65),
+            (-2.35, 147.20),
+            (-4.50, 139.50),
+            (-6.10, 138.00),
+            (-6.10, 134.30),
+            (-5.55, 130.40),
+            (-5.85, 127.40),
+            (-4.85, 126.95),
         ]
+        + list(reversed(arc2d(0.0, cz, r_seat, -24.0, 204.0, 24)))
     )
-    left_leg = extrude_profile("CatchLegL", arch_yz, "yz", MAG_CLIP_X_REAR, 1.85, col=col_asm, mat=mat_clamp)
-    right_yz = [(-y, z) for y, z in reversed(arch_yz)]
-    right_leg = extrude_profile("CatchLegR", right_yz, "yz", MAG_CLIP_X_REAR, 1.85)
-    bool_op(left_leg, right_leg, "UNION")
-    clip = left_leg
-    clip.name = "10_顶部磁吸捏环座_MagPouchClip"
+    clip = extrude_profile("10_顶部磁吸捏环座_MagPouchClip", outer_yz, "yz",
+                           MAG_CLIP_X_REAR, 3.95, col=col_asm, mat=mat_clamp)
 
-    back_yz = rounded_rect(0.0, 125.50, 22.20, 10.60, 1.8, n=6)
-    backbone = extrude_profile("CatchRearBackbone", back_yz, "yz", MAG_CLIP_X_REAR, -4.30)
-    bool_op(clip, backbone, "UNION")
+    # 2. Hollow out the iconic "人" Pinch-Loop interior window (cuts mass to ~0.5g, 0.00% overhang!)
+    loop_win_yz = (
+        [( 3.30, 139.10), ( 1.05, 146.95)]
+        + arc2d(0.0, 146.95, 1.05, 0.0, 180.0, 8)
+        + [(-1.05, 146.95), (-3.30, 139.10)]
+    )
+    bool_op(clip, extrude_profile("PinchLoopWin", loop_win_yz, "yz", -6.0, 6.0), "DIFFERENCE")
 
-    tenon_front_trim_xz = [(1.40, 114.0), (4.0, 114.0), (4.0, 116.60), (2.60, 116.60)]
-    bool_op(clip, extrude_profile("CatchTenonBevel", tenon_front_trim_xz, "xz", -18.0, 18.0), "DIFFERENCE")
+    # 3. 45-deg Self-Supporting Wrap-Around Pouch Strap Tunnel (Z=136.42..137.78, gable apex X=+2.83 -> 0.00% overhang!)
+    tunnel_xz = [
+        (-2.15, 136.42), ( 2.15, 136.42), ( 2.15, 137.78),
+        ( 2.83, 137.10),  # wait: order CCW around center (0, 137.10)!
+    ]
+    tunnel_xz = [(-2.15, 136.42), (2.15, 136.42), (2.83, 137.10), (2.15, 137.78), (-2.15, 137.78)]
+    bool_op(clip, extrude_profile("PouchStrapTunnel", tunnel_xz, "xz", -9.0, 9.0), "DIFFERENCE")
 
-    center_chute_yz = [(-8.60, 113.0), (8.60, 113.0), (5.20, 121.90), (-5.20, 121.90)]
-    bool_op(clip, extrude_profile("CatchCenterChute", center_chute_yz, "yz", -4.25, 4.0), "DIFFERENCE")
+    # 4. Upward-Open (+X on print bed -> 0.00% overhang!) Optional Ø6.0x1.8mm N52 Micro-Magnet Slot (Z=134.08..136.22)
+    bool_op(clip, make_box("MicroMagSlot", (1.40, 0.0, N52_MAG_Z_CEN), (7.50, 6.28, 2.12)), "DIFFERENCE")
 
-    bool_op(clip, make_cyl("CatchN52Pocket", (-6.90, 0.0, cz), 4.16, 5.20, axis="x", segs=36), "DIFFERENCE")
+    # 5. Trim front (+X) of lower C-claws & upper pinch-loop along a sleek 45-deg self-supporting taper to X=+1.85 mm!
+    front_trim_xz = [(1.85, 125.0), (5.50, 125.0), (5.50, 134.15), (3.95, 134.15), (1.85, 132.05)]
+    bool_op(clip, extrude_profile("TrimClawFront", front_trim_xz, "xz", -9.0, 9.0), "DIFFERENCE")
+    top_trim_xz = [(1.85, 141.60), (3.95, 139.50), (5.50, 139.50), (5.50, 151.0), (1.85, 151.0)]
+    bool_op(clip, extrude_profile("TrimLoopFront", top_trim_xz, "xz", -9.0, 9.0), "DIFFERENCE")
 
-    bool_op(clip, make_box("TrimCatchNegX", (MAG_CLIP_X_REAR - 5.0, 0.0, 122.0), (10.0, 40.0, 30.0)), "DIFFERENCE")
+    bool_op(clip, make_box("TrimCatchNegX", (MAG_CLIP_X_REAR - 5.0, 0.0, 137.0), (10.0, 24.0, 32.0)), "DIFFERENCE")
     cleanup_mesh(clip)
     check_manifold_quick(clip, "10_顶部磁吸捏环座_MagPouchClip")
     return clip
@@ -1720,20 +1675,24 @@ def build_demo_hardware():
     for i, bz in enumerate(ball_zs):
         make_sphere(f"Demo_ClayBall_{i:02d}", (0.0, 0.0, bz), 3.95, u_seg=24, v_seg=14, col=col_demo, mat=mat_clay)
 
-    # 1B. Optional Ø8.0 x 4.0 mm N52 Magnet seated horizontally inside stationary 10_弓头固定接球座 rear pocket!
-    make_cyl("Demo_N52_Magnet_8x4", (N52_MAG_X_CEN, 0.0, ADSORBED_BALL_Z), 4.00, 4.00, axis="x", segs=36, col=col_demo, mat=mat_steel)
+    # 1B. Optional Ø6.0 x 1.8 mm N52 Micro-Magnet seated horizontally inside top pouch pad (Z = 135.15 mm, +0.30mm above ball!)
+    make_cyl("Demo_N52_Magnet_8x4", (0.70, 0.0, N52_MAG_Z_CEN), 2.92, 1.76, axis="z", segs=32, col=col_demo, mat=mat_steel)
 
-    # 1C. Ultralight 0.45 g Bare Microfiber Slingshot Pouch parked on Ø56mm Cam top firing line (Z = 160.50 mm, 0.0g moving plastic!)
-    pouch_sec = rounded_rect(-2.0, 0.0, 9.00, POUCH_STRAP_Z_TOP - POUCH_STRAP_Z_BOT, 0.42, n=5)
+    # 1C. Thin 0.42 g Microfiber Slingshot Pouch threaded cleanly through 10_顶部接球捏环垫片 tunnel (Z = 137.10 mm!)
+    pouch_sec = rounded_rect(0.0, 0.0, 7.60, POUCH_STRAP_Z_TOP - POUCH_STRAP_Z_BOT, 0.38, n=5)
     pouch_rings = []
     z_p_mid = (POUCH_STRAP_Z_BOT + POUCH_STRAP_Z_TOP) * 0.5
     for k in range(25):
         f = -1.0 + 2.0 * k / 24.0
-        yv = f * 20.4
-        w_sc = 1.0 - 0.32 * (max(0.0, (abs(yv) - 10.0) / 10.4) ** 2)
-        pouch_rings.append([(-2.0 + (px + 2.0) * w_sc, yv, z_p_mid + pz) for px, pz in pouch_sec])
+        yv = f * 20.5
+        ay = abs(yv)
+        # Pinched waist (w_sc = 0.48 -> X in [-1.82, +1.82]) inside |Y|<=6.8mm tunnel, flaring to 7.6mm outside!
+        t_flare = max(0.0, min(1.0, (ay - 6.8) / 3.8))
+        t_flare = t_flare * t_flare * (3.0 - 2.0 * t_flare)
+        t_tip = max(0.0, (ay - 14.0) / 6.5)
+        w_sc = (0.48 + 0.52 * t_flare) * (1.0 - 0.25 * t_tip * t_tip)
+        pouch_rings.append([(px * w_sc, yv, z_p_mid + pz) for px, pz in pouch_sec])
     pouch_demo = loft_rings("Demo_SuedePouch", pouch_rings, col=col_demo, mat=mat_clamp)
-    bool_op(pouch_demo, make_cyl("DemoPouchEyelet", (-2.0, 0.0, z_p_mid), 2.20, 4.0, axis="z", segs=24), "DIFFERENCE")
     cleanup_mesh(pouch_demo)
 
     # 2. Matched Light Compression Spring reference (0.35 x 7.0 x 105 mm -> smooth 1.3-1.5 m/s launch, 7/7 capture!)
@@ -1779,21 +1738,21 @@ def build_demo_hardware():
             nut_pos=X_FORK - 2.10, nut_af=6.90, nut_len=3.00,
         )
 
-    # 5. 4 x M4x20 Steel Axles + Bored Nuts + 2 x MR84ZZ (4x8x3 mm) Miniature Ball Bearings on Outboard Fork Yokes!
+    # 5. 4 x M4x20 Flush Steel Axles + Bored Nuts + 2 x MR84ZZ (4x8x3 mm) Miniature Ball Bearings inside Compact Ø22.4mm Cams!
     for s in (-1, 1):
-        dir_y = -s  # enters from outer cheek (s*55.90) inward toward inner cheek (s*38.10)
+        dir_y = -s  # enters from outer EndPlate counterbore (s*43.30) inward to captive nut (s*27.15)
         for tag, ax, az in (("RollerAxle", ROLLER_X, ROLLER_Z), ("PowerAnchor", ANCHOR_X, ANCHOR_Z)):
             make_clean_bolt_and_nut(
                 f"Demo_M4{tag}_{s}", (ax, 0.0, az), axis="y", dir_sign=dir_y,
-                r_shank=1.92, len_shank=14.8, head_pos=s * (YOKE_Y_OUT_WALL - 2.65),
+                r_shank=1.92, len_shank=16.6, head_pos=s * 43.30,
                 r_head=3.45, len_head=2.55,
-                nut_pos=s * 39.30, nut_af=6.85, nut_len=2.00,
+                nut_pos=s * 27.15, nut_af=6.85, nut_len=2.00,
                 nut_rot_deg=-30.0,
             )
-        # Standard MR84ZZ (4x8x3 mm) steel ball bearing seated inside 03_Ø56mm Cam bed-side pocket (+0.12mm radial / +0.15mm axial clearance!)
-        brg = make_cyl(f"Demo_684ZZ_Bearing_{s}", (ROLLER_X, s * 44.65, ROLLER_Z), 3.94, 2.80, axis="y", segs=32,
+        # Standard MR84ZZ (4x8x3 mm) steel ball bearing seated inside compact Ø22.4mm Cam bed-side pocket!
+        brg = make_cyl(f"Demo_684ZZ_Bearing_{s}", (ROLLER_X, s * 31.65, ROLLER_Z), 3.94, 2.50, axis="y", segs=32,
                        col=col_demo, mat=mat_steel)
-        bool_op(brg, make_cyl(f"Demo_684ZZ_Bore_{s}", (ROLLER_X, s * 44.65, ROLLER_Z), 2.08, 4.0, axis="y", segs=28), "DIFFERENCE")
+        bool_op(brg, make_cyl(f"Demo_684ZZ_Bore_{s}", (ROLLER_X, s * 31.65, ROLLER_Z), 2.08, 4.0, axis="y", segs=28), "DIFFERENCE")
         cleanup_mesh(brg)
 
 
@@ -2037,20 +1996,20 @@ def make_print_copy(src, name, rot_euler_deg, target_col, xy_pos=(0.0, 0.0)):
 # - 03R (+Y roller, u_b=0 at Y=+30.60, outer Track 2 at Y=+39.80): rot (+90, 0, 0) puts u_b=0 on Z_bed=0 (0.00% overhang!)
 # - 05_MagBody uses mag_body_print_src (undeflected free 7.50 mm ball-retaining top lips)!
 print_specs = [
-    (grip_front,         "01A_握把前壳_Grip_Front",             (-90,  0,  0), "frame", (-74.0, -36.0), (-45.5, -31.0)),
-    (grip_back,          "01B_握把后壳_Grip_Back",              ( 90,  0,  0), "frame", ( 16.0, -36.0), ( 45.5, -31.0)),
-    (fork,               "02_供弹弓头_Fork",                    (  0, -90, 90), "frame", (-58.0,  60.0), (  0.0,  61.0)),
-    (roller_l,           "03_复合偏心滚轮L_CompoundRoller_L",    (-90,  0,  0), "mech",  ( 32.0,  62.0), (-20.0,  22.0)),
-    (roller_r,           "03_复合偏心滚轮R_CompoundRoller_R",    ( 90,  0,  0), "mech",  ( 93.0,  62.0), ( 42.0,  22.0)),
-    (mag_catch,          "04_弹夹释放卡扣_MagCatch",            ( 90,  0, 90), "mech",  ( 92.0,  24.0), (-20.0, -20.0)),
-    (mag_body_print_src, "05_空心供弹弹夹_MagBody",             (-90,  0,  0), "mech",  ( 72.0, -48.0), (-64.0,   0.0)),
-    (mag_base,           "06A_弹夹底盖_MagBase",                (  0,  0,  0), "mech",  (104.0, -18.0), ( 22.0, -20.0)),
-    (lock_pin,           "06B_尾钮锁销_BaseLockPin",            (  0,  0,  0), "mech",  ( 90.0, -38.0), ( 34.0, -42.0)),
-    (follower,           "07_托弹板_Follower",                  (  0,  0,  0), "mech",  ( 90.0, -53.0), ( 18.0, -42.0)),
-    (feed_collar,        "08_出弹口限位圈_FeedCollar",          (180,  0,  0), "mech",  (106.0, -38.0), ( 46.0, -20.0)),
-    (feed_trigger,       "09_食指供弹扳机_FeedTrigger",         (180,  0,  0), "mech",  ( 96.0,   7.0), (-20.0, -42.0)),
-    (mag_pouch_clip,     "10_顶部磁吸捏环座_MagPouchClip",      (  0, -90,  0), "mech",  (104.0, -76.0), ( 68.0, -24.0)),
-    (practice_ball,      "11_8mm打印练习弹丸_PracticeBall",     (  0,   0,  0), "mech",  (114.0, -53.0), ( 49.0, -42.0)),
+    (grip_front,         "01A_握把前壳_Grip_Front",             (-90,  0,  0), "frame", (-68.0, -26.0), (-45.5, -28.0)),
+    (grip_back,          "01B_握把后壳_Grip_Back",              ( 90,  0,  0), "frame", ( 22.0, -26.0), ( 45.5, -28.0)),
+    (fork,               "02_供弹弓头_Fork",                    (  0, -90, 90), "frame", (-60.0,  56.0), (  0.0,  53.0)),
+    (roller_l,           "03_复合偏心滚轮L_CompoundRoller_L",    (-90,  0,  0), "mech",  (  3.0,  62.0), (-24.0,  32.0)),
+    (roller_r,           "03_复合偏心滚轮R_CompoundRoller_R",    ( 90,  0,  0), "mech",  ( 31.0,  62.0), (  4.0,  32.0)),
+    (mag_catch,          "04_弹夹释放卡扣_MagCatch",            ( 90,  0, 90), "mech",  ( 22.0,  41.0), (-11.0,   7.0)),
+    (mag_body_print_src, "05_空心供弹弹夹_MagBody",             (-90,  0,  0), "mech",  ( 78.0, -34.0), (-52.0,   0.0)),
+    (mag_base,           "06A_弹夹底盖_MagBase",                (  0,  0,  0), "mech",  ( 58.0,  64.0), ( 32.0,  34.0)),
+    (lock_pin,           "06B_尾钮锁销_BaseLockPin",            (  0,  0,  0), "mech",  (101.0, -22.0), ( 32.0, -15.0)),
+    (follower,           "07_托弹板_Follower",                  (  0,  0,  0), "mech",  (101.0,  -4.0), ( 18.0, -15.0)),
+    (feed_collar,        "08_出弹口限位圈_FeedCollar",          (180,  0,  0), "mech",  (101.0,  16.0), ( 32.0,   8.0)),
+    (feed_trigger,       "09_食指供弹扳机_FeedTrigger",         (180,  0,  0), "mech",  ( 78.0,  41.0), (-15.0, -15.0)),
+    (mag_pouch_clip,     "10_顶部磁吸捏环座_MagPouchClip",      (  0, -90,  0), "mech",  ( 86.0,  64.0), (  0.0, -36.0)),
+    (practice_ball,      "11_8mm打印练习弹丸_PracticeBall",     (  0,   0,  0), "mech",  (101.0, -38.0), ( 45.0, -15.0)),
 ]
 
 plate_all_objs, plate_frame_objs, plate_mech_objs = [], [], []

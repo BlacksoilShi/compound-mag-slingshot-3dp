@@ -255,7 +255,7 @@ for na, nb in key_demo_pairs:
 # 1C. Kinematic Full-Stroke Minimum Clearances (360-deg Roller Rotation + Full Trigger Pull)
 # Roller 360-deg sweep vs Fork & Axle
 roller_l_ob = bpy.data.objects["03_复合偏心滚轮_L_CompoundRoller_L"]
-piv_l = Vector((-2.00, -47.00, 136.00))
+piv_l = Vector((-3.60, -35.20, 131.20))
 min_roller_fork = None
 for deg in range(0, 360, 15):
     xf = Matrix.Translation(piv_l) @ Euler((0.0, rad(deg), 0.0), "XYZ").to_matrix().to_4x4() @ Matrix.Translation(-piv_l)
