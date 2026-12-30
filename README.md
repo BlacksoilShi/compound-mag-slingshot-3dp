@@ -1,6 +1,6 @@
 # Vibe Making · Flush Ø17.6mm Magazine-Fed 8mm Toy Slingshot (v2.0)
 
-> **[🇨🇳 阅读完整中文文档 (README_CN.md)](./README_CN.md)** · **[🎮 Live 3D Interactive Demo (EN / 中文)](https://blacksoilshi.github.io/compound-mag-slingshot-3dp/?lang=en)** · **[🎬 Watch Vibe Making Promo Film (EN)](./docs/video/vibe-making-promo-en-share.mp4)** · **[🎬 中文版宣传片](./docs/video/vibe-making-promo-zh-share.mp4)**
+> **[🇨🇳 阅读完整中文文档 (README_CN.md)](./README_CN.md)** · **[🎮 Live 3D Interactive Demo (EN / 中文)](https://blacksoilshi.github.io/compound-mag-slingshot-3dp/?lang=en)** · **[🎬 28s 3D Disassembly, Assembly & Shooting Film (EN)](./docs/video/3d-assembly-shooting-en-share.mp4)** · **[🎬 中文版 3D 拆装打靶短片](./docs/video/3d-assembly-shooting-zh-share.mp4)**
 
 [![Live 3D WebGL Demo](https://img.shields.io/badge/Live_3D_Demo-EN_%2F_中文_Interactive-10b981?style=for-the-badge)](https://blacksoilshi.github.io/compound-mag-slingshot-3dp/?lang=en)
 [![Zero Support](https://img.shields.io/badge/3D_Print-14_Parts_%C2%B7_0_Supports-0ea5e9?style=for-the-badge)](#3d-printing--zero-support-3mf-plates-a1-mini-ready)

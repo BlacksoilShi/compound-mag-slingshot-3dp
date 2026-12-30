@@ -1,6 +1,6 @@
 # Vibe Making · 齐平 Ø17.6mm 弹夹供弹 8mm 玩具弹弓（开源统一版 v2.0）
 
-> **[🇺🇸 Read Full English Documentation (README.md)](./README.md)** · **[🎮 在线试玩 3D 交互拆装与打靶（中 / EN 一键切换）](https://blacksoilshi.github.io/compound-mag-slingshot-3dp/)** · **[🎬 观看中文版 Vibe Making 宣传片](./docs/video/vibe-making-promo-zh-share.mp4)** · **[🎬 English Promo Film](./docs/video/vibe-making-promo-en-share.mp4)**
+> **[🇺🇸 Read Full English Documentation (README.md)](./README.md)** · **[🎮 在线试玩 3D 交互拆装与打靶（中 / EN 一键切换）](https://blacksoilshi.github.io/compound-mag-slingshot-3dp/)** · **[🎬 28 秒纯 3D 拆装与模拟打靶短片（中文）](./docs/video/3d-assembly-shooting-zh-share.mp4)** · **[🎬 English 3D Assembly & Shooting Film](./docs/video/3d-assembly-shooting-en-share.mp4)**
 
 [![在线 3D 演示](https://img.shields.io/badge/在线_3D_WebGL_演示-点击浏览器试玩-10b981?style=for-the-badge)](https://blacksoilshi.github.io/compound-mag-slingshot-3dp/)
 [![零支撑打印](https://img.shields.io/badge/FDM_3D_打印-全套_14_件零支撑-0ea5e9?style=for-the-badge)](#3d-打印与零支撑-3mf-分盘a1-mini-直接开打)
